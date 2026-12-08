@@ -159,11 +159,6 @@
   }
   .gh-pill:hover { border-color: var(--brown); }
   .gh-pill.on { background: var(--brown); color: #f0e6cc; border-color: var(--brown); }
-  .gh a.gh-pill-link,
-  .gh a.gh-pill-link:link,
-  .gh a.gh-pill-link:visited,
-  .gh a.gh-pill-link:hover,
-  .gh a.gh-pill-link:focus { color: var(--brown) !important; text-decoration: none !important; display: inline-block; }
 
 
   .gh-alt { display: none; margin-top: 1.25rem; font-size: 16px; line-height: 1.65; }
@@ -270,11 +265,15 @@
   <div class="gh-pills" id="gh-type">
     <button type="button" class="gh-pill" data-v="help">Help with a problem</button>
     <button type="button" class="gh-pill" data-v="bill">A bill idea</button>
-    <a class="gh-pill gh-pill-link" href="https://davidforutah.com/meet">Meet with Rep. Chappell</a>
+    <button type="button" class="gh-pill" data-v="meet">Meet with me</button>
     <button type="button" class="gh-pill" data-v="media">Media request</button>
     <button type="button" class="gh-pill" data-v="other">Something else</button>
   </div>
 
+  <div class="gh-alt" id="gh-alt-meet">
+    Want to sit down and talk? Pick a time that works for you.
+    <a class="gh-go" href="https://davidforutah.com/meet">Schedule a meeting</a>
+  </div>
   <div class="gh-alt" id="gh-alt-media">
     Reporters, please email us with your request and we'll get it to the right person.
     <a class="gh-go" href="mailto:info@davidforutah.com?subject=Media%20request">Email info@davidforutah.com</a>
@@ -429,10 +428,10 @@
 
   $('gh-type').addEventListener('click', e => {
     const b = e.target.closest('.gh-pill');
-    if (!b || !b.dataset.v) return; // plain links (Meet) just navigate
+    if (!b) return;
     const t = b.dataset.v;
     $('gh-type').querySelectorAll('.gh-pill').forEach(p => p.classList.toggle('on', p === b));
-    ['media', 'other'].forEach(k => { $('gh-alt-' + k).style.display = k === t ? 'block' : 'none'; });
+    ['meet', 'media', 'other'].forEach(k => { $('gh-alt-' + k).style.display = k === t ? 'block' : 'none'; });
     const isForm = t === 'help' || t === 'bill';
     if (isForm && t !== mode) $('gh-done').style.display = 'none';
     if (isForm) setMode(t);
