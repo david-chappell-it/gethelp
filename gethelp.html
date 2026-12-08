@@ -143,15 +143,15 @@
   .gh-issue b { font-size: 18px; font-weight: 400; flex-shrink: 0; }
   .gh-issue small { display: block; font-size: 11px; opacity: .75; margin-top: 1px; line-height: 1.25; }
 
-  .gh-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .gh-pills { display: flex; gap: 8px; flex-wrap: wrap; }
   .gh-pill {
-    padding: 7px 16px;
-    border-radius: 20px;
+    padding: 9px 19px;
+    border-radius: 22px;
     border: 2px solid var(--border);
     background: var(--light);
     cursor: pointer;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 500;
     color: var(--brown);
     transition: all .15s;
@@ -159,12 +159,6 @@
   .gh-pill:hover { border-color: var(--brown); }
   .gh-pill.on { background: var(--brown); color: #f0e6cc; border-color: var(--brown); }
 
-  .gh #gh-type { gap: 10px; }
-  .gh #gh-type .gh-pill { padding: 13px 26px; font-size: 17px; border-radius: 28px; }
-  @media (max-width: 560px) {
-    .gh #gh-type { display: grid; grid-template-columns: 1fr 1fr; }
-    .gh #gh-type .gh-pill { padding: 14px 10px; font-size: 16px; }
-  }
 
   .gh-alt { display: none; margin-top: 1.25rem; font-size: 16px; line-height: 1.65; }
   .gh-alt a.gh-go {
