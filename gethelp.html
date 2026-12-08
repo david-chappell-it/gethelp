@@ -1,0 +1,480 @@
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  @font-face {
+    font-family: 'VS John Muir Serif';
+    src: url('https://static1.squarespace.com/static/6a0cdd8dbef19f4286fea8b0/t/6a10c46d0466a022dd881b97/1779483757866/VSJohnMuirSerif.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'VS Trailhead';
+    src: url('https://static1.squarespace.com/static/6a0cdd8dbef19f4286fea8b0/t/6a10c5c7842261086b8666c1/1779484103995/VSTrailhead-Clean.woff2') format('woff2');
+  }
+
+  .gh {
+    --bg: #dcd2ab;
+    --card: #ebe5cc;
+    --border: #c4b88a;
+    --brown: #7e4f14;
+    --brown-dark: #4a2e07;
+    --brown-mid: #a06820;
+    --green: #59841b;
+    --green-light: #e8f5d4;
+    --green-dark: #2d4a0a;
+    --amber: #ffa71b;
+    --light: #f2efe2;
+    --muted: #7a6548;
+    --red: #c0392b;
+    --red-light: #fdecea;
+    background: var(--bg);
+    font-family: 'VS Trailhead', 'Fredoka', sans-serif;
+    color: var(--brown-dark);
+  }
+  .gh *, .gh *::before, .gh *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  .gh-page { max-width: 740px; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+
+  .gh-title {
+    font-family: 'VS John Muir Serif', serif;
+    color: var(--green);
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    line-height: 1.15;
+    margin: 1.25rem 0 .35rem;
+  }
+
+  .gh-lede {
+    margin-bottom: 1.5rem;
+    font-size: 16px;
+    line-height: 1.65;
+  }
+  .gh-lede strong { color: var(--brown); }
+
+
+  .gh-step {
+    font-family: 'VS John Muir Serif', serif;
+    color: var(--green);
+    font-size: clamp(1.1rem, 3.5vw, 1.45rem);
+    line-height: 1.2;
+    margin: 1.6rem 0 .75rem;
+  }
+  .gh-step:first-child { margin-top: .2rem; }
+  .gh .gh-form .gh-step { margin: 2.5rem 0 .9rem !important; }
+  .gh .gh-need { margin: .2rem 0 1.4rem !important; }
+  .gh-step span {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5em;
+    height: 1.5em;
+    margin-right: .4em;
+    border: 2px solid var(--green);
+    border-radius: 50%;
+    color: var(--green);
+    font-size: .8em;
+    vertical-align: .1em;
+  }
+
+  .gh-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+  .gh-row.three { grid-template-columns: 2fr 1.2fr .8fr; }
+  .gh-form > .gh-row + .gh-row,
+  .gh-form > .gh-row + .gh-field,
+  .gh-form > .gh-field + .gh-row,
+  .gh-form > .gh-field + .gh-field { margin-top: 10px; }
+
+  .gh-field label, .gh-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin-bottom: 5px;
+  }
+  .gh-field label i, .gh-label i {
+    font-style: normal;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+
+  .gh input[type=text], .gh input[type=email], .gh input[type=tel], .gh textarea {
+    width: 100%;
+    padding: 9px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--light);
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--brown-dark);
+    outline: none;
+    transition: border-color .15s;
+  }
+  .gh input:focus, .gh textarea:focus { border-color: var(--brown); }
+  .gh textarea { min-height: 150px; resize: vertical; line-height: 1.55; }
+  .gh .bad { border-color: var(--red) !important; background: var(--red-light) !important; }
+
+  .gh-hint { font-size: 13.5px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+
+  .gh-issues {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+  }
+  .gh-issue {
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    background: rgba(242, 239, 226, .95);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--brown);
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all .15s;
+  }
+  .gh-issue:hover { border-color: var(--brown); transform: translateY(-1px); box-shadow: 0 2px 12px rgba(126, 79, 20, .16); }
+  .gh-issue.on { background: var(--brown); color: #f0e6cc; border-color: var(--brown); }
+  .gh-issue b { font-size: 18px; font-weight: 400; flex-shrink: 0; }
+  .gh-issue small { display: block; font-size: 11px; opacity: .75; margin-top: 1px; line-height: 1.25; }
+
+  .gh-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .gh-pill {
+    padding: 7px 16px;
+    border-radius: 20px;
+    border: 2px solid var(--border);
+    background: var(--light);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--brown);
+    transition: all .15s;
+  }
+  .gh-pill:hover { border-color: var(--brown); }
+  .gh-pill.on { background: var(--brown); color: #f0e6cc; border-color: var(--brown); }
+
+  .gh-alt { display: none; margin-top: 1.25rem; font-size: 16px; line-height: 1.65; }
+  .gh-alt a.gh-go {
+    display: block;
+    margin-top: 1rem;
+    padding: 13px;
+    border-radius: 12px;
+    background: var(--green);
+    color: var(--amber);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-align: center;
+    text-decoration: none;
+    transition: background .15s;
+  }
+  .gh .gh-alt a.gh-go,
+  .gh .gh-alt a.gh-go:link,
+  .gh .gh-alt a.gh-go:visited,
+  .gh .gh-alt a.gh-go:hover,
+  .gh .gh-alt a.gh-go:focus { color: var(--amber) !important; text-decoration: none !important; }
+  .gh .gh-alt a.gh-go:hover { background: var(--green-dark) !important; }
+
+  .gh-check {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 10px;
+    align-items: start;
+    font-size: 15px;
+    line-height: 1.55;
+    cursor: pointer;
+    margin-top: 12px;
+  }
+  .gh-check input { position: absolute; opacity: 0; pointer-events: none; }
+  .gh-box {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 2px solid var(--border);
+    background: var(--light);
+    display: grid;
+    place-items: center;
+    margin-top: 1px;
+    transition: all .12s;
+  }
+  .gh-check input:checked + .gh-box { background: var(--green); border-color: var(--green); }
+  .gh-check input:checked + .gh-box::after { content: '✓'; color: #fff; font-size: 13px; font-weight: 700; }
+  .gh-check input:focus-visible + .gh-box { outline: 2px solid var(--brown); outline-offset: 2px; }
+
+  .gh-trap { position: absolute; left: -9999px; height: 0; overflow: hidden; }
+
+  .gh-send {
+    margin-top: 1.5rem;
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 12px;
+    background: var(--green);
+    color: var(--amber);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .gh-send:hover { background: var(--green-dark); }
+  .gh-send:disabled { opacity: .6; cursor: wait; }
+
+  .gh-msg { margin-top: 12px; font-size: 15px; line-height: 1.55; display: none; }
+  .gh-msg.err { display: block; color: var(--red); }
+
+  .gh-done { display: none; text-align: center; padding: 2rem .5rem; }
+  .gh-done h2 { font-family: 'VS John Muir Serif', serif; color: var(--green); font-size: 1.6rem; margin-bottom: .5rem; }
+  .gh-done p { font-size: 16px; line-height: 1.65; }
+  .gh-done code {
+    display: inline-block;
+    margin: .6rem 0;
+    padding: 4px 14px;
+    border-radius: 18px;
+    background: var(--brown);
+    color: #f0e6cc;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .gh .gh-note { font-size: 12.5px; color: var(--muted); line-height: 1.55; margin-top: 2.5rem !important; }
+
+  @media (max-width: 560px) {
+    .gh-row, .gh-row.three { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="gh">
+<div class="gh-page">
+  <h1 class="gh-title">Get Help</h1>
+  <div class="gh-lede">
+    Stuck with a state agency? Got a bill idea? Not sure who to call? Start here. Someone on my team reads every request and will follow up.
+  </div>
+
+  <h2 class="gh-step gh-need"><span>1</span>What do you need?</h2>
+  <div class="gh-pills" id="gh-type">
+    <button type="button" class="gh-pill" data-v="help">Help with a problem</button>
+    <button type="button" class="gh-pill" data-v="bill">A bill idea</button>
+    <button type="button" class="gh-pill" data-v="media">Media request</button>
+    <button type="button" class="gh-pill" data-v="other">Something else</button>
+  </div>
+
+  <div class="gh-alt" id="gh-alt-bill">
+    Tell us the problem and what you think the state should do instead.
+    <a class="gh-go" href="https://docs.google.com/forms/d/e/1FAIpQLSdrKuwypARLMy0DN0DzgwCxKroG-CB3DB2whhFOzCLhVulrfA/viewform" target="_blank" rel="noopener">Share your bill idea</a>
+  </div>
+  <div class="gh-alt" id="gh-alt-media">
+    Reporters, please email us with your request and we'll get it to the right person.
+    <a class="gh-go" href="mailto:info@davidforutah.com?subject=Media%20request">Email info@davidforutah.com</a>
+  </div>
+  <div class="gh-alt" id="gh-alt-other">
+    Email us and we'll get it to the right person.
+    <a class="gh-go" href="mailto:info@davidforutah.com">Email info@davidforutah.com</a>
+  </div>
+
+  <form class="gh-form" id="gh-form" novalidate style="display:none">
+    <h2 class="gh-step"><span>2</span>About you</h2>
+    <div class="gh-row">
+      <div class="gh-field"><label for="gh-first">First name</label><input type="text" id="gh-first" autocomplete="given-name" required></div>
+      <div class="gh-field"><label for="gh-last">Last name</label><input type="text" id="gh-last" autocomplete="family-name" required></div>
+    </div>
+    <div class="gh-row">
+      <div class="gh-field"><label for="gh-email">Email</label><input type="email" id="gh-email" autocomplete="email" required></div>
+      <div class="gh-field"><label for="gh-phone">Phone</label><input type="tel" id="gh-phone" autocomplete="tel" required></div>
+    </div>
+    <div class="gh-row three">
+      <div class="gh-field"><label for="gh-street">Street address</label><input type="text" id="gh-street" autocomplete="street-address" required></div>
+      <div class="gh-field"><label for="gh-city">City</label><input type="text" id="gh-city" autocomplete="address-level2" required></div>
+      <div class="gh-field"><label for="gh-zip">ZIP</label><input type="text" id="gh-zip" inputmode="numeric" maxlength="5" autocomplete="postal-code" required></div>
+    </div>
+    <p class="gh-hint">Your address tells us if you're in District 62. If you're not, we'll still point you to your own legislator.</p>
+
+    <h2 class="gh-step"><span>3</span>What's going on?</h2>
+    <span class="gh-label">Pick up to 3 <i>(optional)</i></span>
+    <div class="gh-issues" id="gh-issues"></div>
+
+    <div class="gh-field" style="margin-top:14px">
+      <label for="gh-summary">One-line summary</label>
+      <input type="text" id="gh-summary" maxlength="90" placeholder="e.g. Unemployment claim stuck for 6 weeks" required>
+    </div>
+    <div class="gh-field">
+      <label for="gh-details">Tell us the whole story</label>
+      <textarea id="gh-details" maxlength="4000" placeholder="What happened, when, who you've talked to, and what would fix it." required></textarea>
+    </div>
+    <div class="gh-row">
+      <div class="gh-field"><label for="gh-agency">Agency or office involved <i>(if any)</i></label><input type="text" id="gh-agency" placeholder="e.g. DWS, DMV, Provo City"></div>
+      <div class="gh-field"><label for="gh-case">Case or claim number <i>(if any)</i></label><input type="text" id="gh-case"></div>
+    </div>
+
+    <h2 class="gh-step"><span>4</span>How should we reach you?</h2>
+    <div class="gh-pills" id="gh-contact">
+      <button type="button" class="gh-pill on" data-v="Email">Email</button>
+      <button type="button" class="gh-pill" data-v="Call">Call</button>
+      <button type="button" class="gh-pill" data-v="Text">Text</button>
+    </div>
+
+    <label class="gh-check">
+      <input type="checkbox" id="gh-release"><span class="gh-box"></span>
+      <span>You can share what I wrote here with the agency or office involved so they can look into my case.</span>
+    </label>
+    <label class="gh-check">
+      <input type="checkbox" id="gh-optemail"><span class="gh-box"></span>
+      <span>Send me occasional email updates from Rep. Chappell.</span>
+    </label>
+
+    <div class="gh-trap" aria-hidden="true">
+      <label for="gh-website">Leave this empty</label><input type="text" id="gh-website" tabindex="-1" autocomplete="off">
+    </div>
+
+    <button type="submit" class="gh-send" id="gh-send">Send it</button>
+    <div class="gh-msg" id="gh-msg" role="alert"></div>
+  </form>
+
+  <div class="gh-done" id="gh-done">
+    <h2>Got it.</h2>
+    <p>Your ticket number is<br><code id="gh-ticket"></code><br>Keep it handy in case you need to follow up. We'll reach out soon.</p>
+    <button type="button" class="gh-send" id="gh-again">Send another</button>
+  </div>
+
+  <p class="gh-note">What you send goes to Rep. David Chappell's legislative team and stays private to that team. We only share it with an agency if you check the box above. Updates are optional and you can unsubscribe anytime.</p>
+</div>
+</div>
+
+<script>
+(function () {
+  const ENDPOINT = 'https://script.google.com/macros/s/AKfycbxzOfcYK_dvjrSphJiinHaRZdBfNVB8OqwIZEauPKOn8eiJQjumYSPSXMQjQvgt2VZJ2Q/exec';
+  const MAX_ISSUES = 3;
+
+  const ISSUES = [
+    {id:'benefits', icon:'🛒', label:'Benefits', sub:'Unemployment, SNAP, child care'},
+    {id:'health', icon:'🏥', label:'Health', sub:'Medicaid, CHIP, coverage'},
+    {id:'housing', icon:'🏠', label:'Housing', sub:'Landlords, repairs, evictions'},
+    {id:'taxes', icon:'💸', label:'Taxes', sub:'Refunds, notices, property tax'},
+    {id:'transport', icon:'🚗', label:'Transportation', sub:'Licenses, vehicles, roads, UTA'},
+    {id:'schools', icon:'📚', label:'Schools', sub:'District or state board'},
+    {id:'local', icon:'🏛️', label:'Local Government', sub:'City or county issues'},
+    {id:'other', icon:'💬', label:'Other', sub:'Licensing, utilities, anything else'}
+  ];
+
+  const $ = id => document.getElementById(id);
+  const picked = new Set();
+  let contact = 'Email';
+
+  $('gh-type').addEventListener('click', e => {
+    const b = e.target.closest('.gh-pill');
+    if (!b) return;
+    const t = b.dataset.v;
+    $('gh-type').querySelectorAll('.gh-pill').forEach(p => p.classList.toggle('on', p === b));
+    ['bill', 'media', 'other'].forEach(k => { $('gh-alt-' + k).style.display = k === t ? 'block' : 'none'; });
+    const doneShowing = $('gh-done').style.display === 'block';
+    $('gh-form').style.display = t === 'help' && !doneShowing ? '' : 'none';
+    if (t !== 'help') $('gh-done').style.display = 'none';
+  });
+
+  $('gh-issues').innerHTML = ISSUES.map(i =>
+    `<button type="button" class="gh-issue" data-id="${i.id}"><b>${i.icon}</b><span>${i.label}${i.sub ? `<small>${i.sub}</small>` : ''}</span></button>`
+  ).join('');
+
+  $('gh-issues').addEventListener('click', e => {
+    const b = e.target.closest('.gh-issue');
+    if (!b) return;
+    const id = b.dataset.id;
+    if (picked.has(id)) picked.delete(id);
+    else if (picked.size < MAX_ISSUES) picked.add(id);
+    b.classList.toggle('on', picked.has(id));
+  });
+
+  $('gh-contact').addEventListener('click', e => {
+    const b = e.target.closest('.gh-pill');
+    if (!b) return;
+    contact = b.dataset.v;
+    $('gh-contact').querySelectorAll('.gh-pill').forEach(p => p.classList.toggle('on', p === b));
+  });
+
+  $('gh-again').addEventListener('click', () => {
+    $('gh-form').reset();
+    picked.clear();
+    $('gh-issues').querySelectorAll('.gh-issue').forEach(b => b.classList.remove('on'));
+    contact = 'Email';
+    $('gh-contact').querySelectorAll('.gh-pill').forEach(p => p.classList.toggle('on', p.dataset.v === 'Email'));
+    $('gh-send').disabled = false;
+    $('gh-send').textContent = 'Send it';
+    $('gh-msg').className = 'gh-msg';
+    $('gh-done').style.display = 'none';
+    $('gh-form').style.display = '';
+    $('gh-form').scrollIntoView({behavior: 'smooth', block: 'start'});
+  });
+
+  $('gh-zip').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); });
+
+  const val = id => $(id).value.trim();
+
+  function oops(text, fields) {
+    $('gh-msg').textContent = text;
+    $('gh-msg').className = 'gh-msg err';
+    (fields || []).forEach(f => $(f).classList.add('bad'));
+    if (fields && fields[0]) $(fields[0]).focus();
+  }
+
+  document.querySelectorAll('.gh input, .gh textarea').forEach(el =>
+    el.addEventListener('input', () => el.classList.remove('bad'))
+  );
+
+  $('gh-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    $('gh-msg').className = 'gh-msg';
+
+    const missing = ['gh-first','gh-last','gh-email','gh-phone','gh-street','gh-city','gh-zip','gh-summary','gh-details'].filter(f => !val(f));
+    if (missing.length) return oops('Fill in the highlighted fields.', missing);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('gh-email'))) return oops('That email looks off.', ['gh-email']);
+    if (val('gh-phone').replace(/\D/g, '').length < 10) return oops('Phone needs 10 digits.', ['gh-phone']);
+    if (val('gh-zip').length !== 5) return oops('ZIP needs 5 digits.', ['gh-zip']);
+
+    const data = {
+      firstName: val('gh-first'),
+      lastName: val('gh-last'),
+      email: val('gh-email'),
+      phone: val('gh-phone'),
+      street: val('gh-street'),
+      city: val('gh-city'),
+      zip: val('gh-zip'),
+      issues: picked.size ? [...picked] : ['other'],
+      summary: val('gh-summary'),
+      details: val('gh-details'),
+      agency: val('gh-agency'),
+      caseNumber: val('gh-case'),
+      preferredContact: contact,
+      privacyRelease: $('gh-release').checked,
+      optEmail: $('gh-optemail').checked,
+      optSms: false,
+      website: val('gh-website')
+    };
+
+    $('gh-send').disabled = true;
+    $('gh-send').textContent = 'Sending…';
+
+    try {
+      const res = await fetch(ENDPOINT, {
+        method: 'POST',
+        headers: {'Content-Type': 'text/plain;charset=utf-8'},
+        body: JSON.stringify(data)
+      });
+      const out = await res.json();
+      if (!out.ok) throw new Error(out.error || 'failed');
+      $('gh-ticket').textContent = out.ticket;
+      $('gh-form').style.display = 'none';
+      $('gh-done').style.display = 'block';
+      $('gh-done').scrollIntoView({behavior: 'smooth', block: 'center'});
+    } catch (err) {
+      oops(err.message && err.message !== 'failed' && !/fetch|JSON/i.test(err.message)
+        ? err.message
+        : "Something broke on our end. Try again, or email info@davidforutah.com.");
+      $('gh-send').disabled = false;
+      $('gh-send').textContent = 'Send it';
+    }
+  });
+})();
+</script>

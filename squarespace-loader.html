@@ -1,0 +1,22 @@
+<div id="gethelp-mount">Loading...</div>
+<script>
+(function () {
+  var box = document.getElementById('gethelp-mount');
+  var src = 'https://david-chappell-it.github.io/gethelp/gethelp.html?t=' + Date.now();
+
+  fetch(src, { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(function (html) {
+      box.innerHTML = html;
+      // innerHTML won't run scripts, so swap each one for a fresh copy
+      box.querySelectorAll('script').forEach(function (old) {
+        var s = document.createElement('script');
+        if (old.src) s.src = old.src; else s.textContent = old.textContent;
+        old.replaceWith(s);
+      });
+    })
+    .catch(function () {
+      box.innerHTML = 'The help form did not load. Email <a href="mailto:info@davidforutah.com">info@davidforutah.com</a> and we will get back to you.';
+    });
+})();
+</script>
