@@ -159,6 +159,13 @@
   .gh-pill:hover { border-color: var(--brown); }
   .gh-pill.on { background: var(--brown); color: #f0e6cc; border-color: var(--brown); }
 
+  .gh #gh-type { gap: 10px; }
+  .gh #gh-type .gh-pill { padding: 13px 26px; font-size: 17px; border-radius: 28px; }
+  @media (max-width: 560px) {
+    .gh #gh-type { display: grid; grid-template-columns: 1fr 1fr; }
+    .gh #gh-type .gh-pill { padding: 14px 10px; font-size: 16px; }
+  }
+
   .gh-alt { display: none; margin-top: 1.25rem; font-size: 16px; line-height: 1.65; }
   .gh-alt a.gh-go {
     display: block;
