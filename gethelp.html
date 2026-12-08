@@ -57,6 +57,7 @@
   }
   .gh-step:first-child { margin-top: .2rem; }
   .gh .gh-form .gh-step { margin: 2.5rem 0 .9rem !important; }
+  .gh .gh-optional { margin: -.4rem 0 .9rem; }
   .gh .gh-need { margin: .2rem 0 1.4rem !important; }
   .gh-step span {
     display: inline-grid;
@@ -70,6 +71,8 @@
     font-size: .8em;
     vertical-align: .1em;
   }
+
+  .gh-step em { font-style: normal; }
 
   .gh-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
   .gh-row.three { grid-template-columns: 2fr 1.2fr .8fr; }
@@ -262,10 +265,6 @@
     <button type="button" class="gh-pill" data-v="other">Something else</button>
   </div>
 
-  <div class="gh-alt" id="gh-alt-bill">
-    Tell us the problem and what you think the state should do instead.
-    <a class="gh-go" href="https://docs.google.com/forms/d/e/1FAIpQLSdrKuwypARLMy0DN0DzgwCxKroG-CB3DB2whhFOzCLhVulrfA/viewform" target="_blank" rel="noopener">Share your bill idea</a>
-  </div>
   <div class="gh-alt" id="gh-alt-media">
     Reporters, please email us with your request and we'll get it to the right person.
     <a class="gh-go" href="mailto:info@davidforutah.com?subject=Media%20request">Email info@davidforutah.com</a>
@@ -277,36 +276,55 @@
 
   <form class="gh-form" id="gh-form" novalidate style="display:none">
     <h2 class="gh-step"><span>2</span>About you</h2>
+    <p class="gh-hint gh-optional">Everything in this section is optional. Leave it blank to send anonymously, but we can only follow up if you give us a way to reach you.</p>
     <div class="gh-row">
-      <div class="gh-field"><label for="gh-first">First name</label><input type="text" id="gh-first" autocomplete="given-name" required></div>
-      <div class="gh-field"><label for="gh-last">Last name</label><input type="text" id="gh-last" autocomplete="family-name" required></div>
+      <div class="gh-field"><label for="gh-first">First name</label><input type="text" id="gh-first" autocomplete="given-name"></div>
+      <div class="gh-field"><label for="gh-last">Last name</label><input type="text" id="gh-last" autocomplete="family-name"></div>
     </div>
     <div class="gh-row">
-      <div class="gh-field"><label for="gh-email">Email</label><input type="email" id="gh-email" autocomplete="email" required></div>
-      <div class="gh-field"><label for="gh-phone">Phone</label><input type="tel" id="gh-phone" autocomplete="tel" required></div>
+      <div class="gh-field"><label for="gh-email">Email</label><input type="email" id="gh-email" autocomplete="email"></div>
+      <div class="gh-field"><label for="gh-phone">Phone</label><input type="tel" id="gh-phone" autocomplete="tel"></div>
     </div>
     <div class="gh-row three">
-      <div class="gh-field"><label for="gh-street">Street address</label><input type="text" id="gh-street" autocomplete="street-address" required></div>
-      <div class="gh-field"><label for="gh-city">City</label><input type="text" id="gh-city" autocomplete="address-level2" required></div>
-      <div class="gh-field"><label for="gh-zip">ZIP</label><input type="text" id="gh-zip" inputmode="numeric" maxlength="5" autocomplete="postal-code" required></div>
+      <div class="gh-field"><label for="gh-street">Street address</label><input type="text" id="gh-street" autocomplete="street-address"></div>
+      <div class="gh-field"><label for="gh-city">City</label><input type="text" id="gh-city" autocomplete="address-level2"></div>
+      <div class="gh-field"><label for="gh-zip">ZIP</label><input type="text" id="gh-zip" inputmode="numeric" maxlength="5" autocomplete="postal-code"></div>
     </div>
-    <p class="gh-hint">Your address tells us if you're in District 62. If you're not, we'll still point you to your own legislator.</p>
+    <p class="gh-hint">If you add your address, it tells us if you're in District 62. If you're not, we'll still point you to your own legislator.</p>
 
-    <h2 class="gh-step"><span>3</span>What's going on?</h2>
+    <h2 class="gh-step"><span>3</span><em id="gh-step3">What's going on?</em></h2>
     <span class="gh-label">Pick up to 3 <i>(optional)</i></span>
     <div class="gh-issues" id="gh-issues"></div>
 
     <div class="gh-field" style="margin-top:14px">
-      <label for="gh-summary">One-line summary</label>
+      <label for="gh-summary" id="gh-summary-label">One-line summary</label>
       <input type="text" id="gh-summary" maxlength="90" placeholder="e.g. Unemployment claim stuck for 6 weeks" required>
     </div>
-    <div class="gh-field">
-      <label for="gh-details">Tell us the whole story</label>
-      <textarea id="gh-details" maxlength="4000" placeholder="What happened, when, who you've talked to, and what would fix it." required></textarea>
+
+    <div data-mode="help">
+      <div class="gh-field">
+        <label for="gh-details">Tell us the whole story</label>
+        <textarea id="gh-details" maxlength="4000" placeholder="What happened, when, who you've talked to, and what would fix it." required></textarea>
+      </div>
+      <div class="gh-row">
+        <div class="gh-field"><label for="gh-agency">Agency or office involved <i>(if any)</i></label><input type="text" id="gh-agency" placeholder="e.g. DWS, DMV, Provo City"></div>
+        <div class="gh-field"><label for="gh-case">Case or claim number <i>(if any)</i></label><input type="text" id="gh-case"></div>
+      </div>
     </div>
-    <div class="gh-row">
-      <div class="gh-field"><label for="gh-agency">Agency or office involved <i>(if any)</i></label><input type="text" id="gh-agency" placeholder="e.g. DWS, DMV, Provo City"></div>
-      <div class="gh-field"><label for="gh-case">Case or claim number <i>(if any)</i></label><input type="text" id="gh-case"></div>
+
+    <div data-mode="bill">
+      <div class="gh-field">
+        <label for="gh-problem">What's the problem?</label>
+        <textarea id="gh-problem" maxlength="4000" placeholder="What's going wrong, who it affects, and how you've run into it." required></textarea>
+      </div>
+      <div class="gh-field">
+        <label for="gh-solution">What should the state do instead?</label>
+        <textarea id="gh-solution" maxlength="4000" placeholder="Your fix, in plain words. No legal language needed." required></textarea>
+      </div>
+      <div class="gh-row">
+        <div class="gh-field"><label for="gh-otherstate">Another state that does this <i>(if any)</i></label><input type="text" id="gh-otherstate" placeholder="e.g. Colorado, 2023"></div>
+        <div class="gh-field"><label for="gh-law">Current Utah law involved <i>(if known)</i></label><input type="text" id="gh-law" placeholder="e.g. Utah Code 57-22"></div>
+      </div>
     </div>
 
     <h2 class="gh-step"><span>4</span>How should we reach you?</h2>
@@ -316,9 +334,13 @@
       <button type="button" class="gh-pill" data-v="Text">Text</button>
     </div>
 
-    <label class="gh-check">
+    <label class="gh-check" data-mode="help">
       <input type="checkbox" id="gh-release"><span class="gh-box"></span>
       <span>You can share what I wrote here with the agency or office involved so they can look into my case.</span>
+    </label>
+    <label class="gh-check" data-mode="bill">
+      <input type="checkbox" id="gh-credit"><span class="gh-box"></span>
+      <span>If this becomes a bill, you can credit me by name for the idea.</span>
     </label>
     <label class="gh-check">
       <input type="checkbox" id="gh-optemail"><span class="gh-box"></span>
@@ -339,7 +361,7 @@
     <button type="button" class="gh-send" id="gh-again">Send another</button>
   </div>
 
-  <p class="gh-note">What you send goes to Rep. David Chappell's legislative team and stays private to that team. We only share it with an agency if you check the box above. Updates are optional and you can unsubscribe anytime.</p>
+  <p class="gh-note">What you send goes to Rep. David Chappell's legislative team and stays private to that team. <span data-mode="help">We only share it with an agency if you check the box above.</span><span data-mode="bill">We only use your name publicly if you check the box above.</span> Updates are optional and you can unsubscribe anytime.</p>
 </div>
 </div>
 
@@ -359,24 +381,75 @@
     {id:'other', icon:'💬', label:'Other', sub:'Licensing, utilities, anything else'}
   ];
 
+  const BILL_TOPICS = [
+    {id:'education', icon:'📚', label:'Education', sub:'K-12, higher ed, child care'},
+    {id:'health', icon:'🏥', label:'Health', sub:'Care, coverage, mental health'},
+    {id:'housing', icon:'🏠', label:'Housing', sub:'Cost, renters, zoning'},
+    {id:'taxes', icon:'💸', label:'Taxes & Budget', sub:'How the state raises and spends'},
+    {id:'transport', icon:'🚗', label:'Transportation', sub:'Roads, transit, vehicles'},
+    {id:'environment', icon:'🏔️', label:'Environment', sub:'Air, water, public lands'},
+    {id:'safety', icon:'⚖️', label:'Justice & Safety', sub:'Courts, policing, consumer rights'},
+    {id:'government', icon:'🏛️', label:'Government', sub:'Elections, transparency, ethics'},
+    {id:'economy', icon:'💼', label:'Jobs & Economy', sub:'Workers, wages, small business'},
+    {id:'other', icon:'💬', label:'Other', sub:'Anything else'}
+  ];
+
+  const MODES = {
+    help: {
+      step3: "What's going on?",
+      summaryLabel: 'One-line summary',
+      summaryPlaceholder: 'e.g. Unemployment claim stuck for 6 weeks',
+      issues: ISSUES,
+      required: ['gh-details']
+    },
+    bill: {
+      step3: 'Your bill idea',
+      summaryLabel: 'Your idea in one line',
+      summaryPlaceholder: 'e.g. Let renters see a unit\'s repair history before signing',
+      issues: BILL_TOPICS,
+      required: ['gh-problem', 'gh-solution']
+    }
+  };
+
   const $ = id => document.getElementById(id);
   const picked = new Set();
   let contact = 'Email';
+  let mode = 'help';
+
+  function setMode(m) {
+    if (m !== mode) {
+      picked.clear();
+      document.querySelectorAll('.gh .bad').forEach(el => el.classList.remove('bad'));
+      $('gh-msg').className = 'gh-msg';
+    }
+    mode = m;
+    const cfg = MODES[m];
+    document.querySelectorAll('.gh [data-mode]').forEach(el => {
+      el.style.display = el.dataset.mode === m ? '' : 'none';
+    });
+    $('gh-step3').textContent = cfg.step3;
+    $('gh-summary-label').textContent = cfg.summaryLabel;
+    $('gh-summary').placeholder = cfg.summaryPlaceholder;
+    $('gh-issues').innerHTML = cfg.issues.map(i =>
+      `<button type="button" class="gh-issue${picked.has(i.id) ? ' on' : ''}" data-id="${i.id}"><b>${i.icon}</b><span>${i.label}${i.sub ? `<small>${i.sub}</small>` : ''}</span></button>`
+    ).join('');
+  }
 
   $('gh-type').addEventListener('click', e => {
     const b = e.target.closest('.gh-pill');
     if (!b) return;
     const t = b.dataset.v;
     $('gh-type').querySelectorAll('.gh-pill').forEach(p => p.classList.toggle('on', p === b));
-    ['bill', 'media', 'other'].forEach(k => { $('gh-alt-' + k).style.display = k === t ? 'block' : 'none'; });
+    ['media', 'other'].forEach(k => { $('gh-alt-' + k).style.display = k === t ? 'block' : 'none'; });
+    const isForm = t === 'help' || t === 'bill';
+    if (isForm && t !== mode) $('gh-done').style.display = 'none';
+    if (isForm) setMode(t);
     const doneShowing = $('gh-done').style.display === 'block';
-    $('gh-form').style.display = t === 'help' && !doneShowing ? '' : 'none';
-    if (t !== 'help') $('gh-done').style.display = 'none';
+    $('gh-form').style.display = isForm && !doneShowing ? '' : 'none';
+    if (!isForm) $('gh-done').style.display = 'none';
   });
 
-  $('gh-issues').innerHTML = ISSUES.map(i =>
-    `<button type="button" class="gh-issue" data-id="${i.id}"><b>${i.icon}</b><span>${i.label}${i.sub ? `<small>${i.sub}</small>` : ''}</span></button>`
-  ).join('');
+  setMode('help');
 
   $('gh-issues').addEventListener('click', e => {
     const b = e.target.closest('.gh-issue');
@@ -397,7 +470,7 @@
   $('gh-again').addEventListener('click', () => {
     $('gh-form').reset();
     picked.clear();
-    $('gh-issues').querySelectorAll('.gh-issue').forEach(b => b.classList.remove('on'));
+    setMode(mode);
     contact = 'Email';
     $('gh-contact').querySelectorAll('.gh-pill').forEach(p => p.classList.toggle('on', p.dataset.v === 'Email'));
     $('gh-send').disabled = false;
@@ -427,13 +500,15 @@
     e.preventDefault();
     $('gh-msg').className = 'gh-msg';
 
-    const missing = ['gh-first','gh-last','gh-email','gh-phone','gh-street','gh-city','gh-zip','gh-summary','gh-details'].filter(f => !val(f));
+    const isBill = mode === 'bill';
+    const missing = ['gh-summary', ...MODES[mode].required].filter(f => !val(f));
     if (missing.length) return oops('Fill in the highlighted fields.', missing);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('gh-email'))) return oops('That email looks off.', ['gh-email']);
-    if (val('gh-phone').replace(/\D/g, '').length < 10) return oops('Phone needs 10 digits.', ['gh-phone']);
-    if (val('gh-zip').length !== 5) return oops('ZIP needs 5 digits.', ['gh-zip']);
+    if (val('gh-email') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('gh-email'))) return oops('That email looks off.', ['gh-email']);
+    if (val('gh-phone') && val('gh-phone').replace(/\D/g, '').length < 10) return oops('Phone needs 10 digits.', ['gh-phone']);
+    if (val('gh-zip') && val('gh-zip').length !== 5) return oops('ZIP needs 5 digits.', ['gh-zip']);
 
     const data = {
+      type: mode,
       firstName: val('gh-first'),
       lastName: val('gh-last'),
       email: val('gh-email'),
@@ -443,11 +518,18 @@
       zip: val('gh-zip'),
       issues: picked.size ? [...picked] : ['other'],
       summary: val('gh-summary'),
-      details: val('gh-details'),
-      agency: val('gh-agency'),
-      caseNumber: val('gh-case'),
+      details: isBill
+        ? `PROBLEM:\n${val('gh-problem')}\n\nWHAT THE STATE SHOULD DO:\n${val('gh-solution')}`
+        : val('gh-details'),
+      agency: isBill ? '' : val('gh-agency'),
+      caseNumber: isBill ? '' : val('gh-case'),
+      problem: isBill ? val('gh-problem') : '',
+      solution: isBill ? val('gh-solution') : '',
+      otherState: isBill ? val('gh-otherstate') : '',
+      existingLaw: isBill ? val('gh-law') : '',
+      creditOk: isBill && $('gh-credit').checked,
       preferredContact: contact,
-      privacyRelease: $('gh-release').checked,
+      privacyRelease: !isBill && $('gh-release').checked,
       optEmail: $('gh-optemail').checked,
       optSms: false,
       website: val('gh-website')
