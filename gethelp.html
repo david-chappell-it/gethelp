@@ -270,11 +270,7 @@
 
   <h2 class="gh-step gh-need"><span>1</span>Where do you live?</h2>
   <form class="gh-where" id="gh-where" novalidate>
-    <div class="gh-row three">
-      <div class="gh-field"><label for="gh-street">Street address</label><input type="text" id="gh-street" autocomplete="address-line1" placeholder="e.g. 123 N 500 W"></div>
-      <div class="gh-field"><label for="gh-unit">Unit <i>(if any)</i></label><input type="text" id="gh-unit" autocomplete="address-line2"></div>
-      <div class="gh-field"><label for="gh-zip">ZIP</label><input type="text" id="gh-zip" inputmode="numeric" maxlength="5" autocomplete="postal-code"></div>
-    </div>
+    <div class="gh-field"><label for="gh-addr">Home address</label><input type="text" id="gh-addr" autocomplete="street-address" placeholder="e.g. 123 N 500 W, Provo 84601"></div>
     <p class="gh-hint">This tells us if you're in District 62. We only use it to help you.</p>
     <button type="submit" class="gh-send" id="gh-check">Check my district</button>
     <div class="gh-msg" id="gh-where-msg" role="alert"></div>
@@ -489,7 +485,26 @@
   const HOME_DISTRICT = 62;
   let where = null;
 
-  $('gh-zip').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); });
+  // Splits one typed line into street, unit, city and ZIP.
+  // "123 N 500 W Apt 4, Provo, UT 84601" -> street "123 N 500 W", unit "Apt 4", city "Provo", zip "84601"
+  function splitAddress(raw) {
+    let t = ' ' + raw.replace(/\s+/g, ' ').trim() + ' ';
+    let zip = '', unit = '', city = '';
+    const z = t.match(/^(.*\S)\s+(\d{5})(?:-\d{4})?\s*$/);
+    if (z) { zip = z[2]; t = z[1]; }
+    t = t.replace(/[,\s]+(UT|Utah)\.?[,\s]*$/i, '').trim();
+    const u = t.match(/[,\s]+((?:apt|apartment|unit|ste|suite|bldg|#)\.?\s*#?\s*[\w-]+)/i);
+    if (u) { unit = u[1]; t = (t.slice(0, u.index) + t.slice(u.index + u[0].length)).trim(); }
+    const parts = t.split(',').map(x => x.trim()).filter(Boolean);
+    let street = parts[0] || '';
+    if (parts.length > 1) city = parts.slice(1).join(' ');
+    else {
+      // no commas: the city is whatever comes after the last street word or grid direction
+      const m = street.match(/^(.*\b(?:st|street|ave|avenue|rd|road|dr|drive|ln|lane|way|cir|circle|ct|court|blvd|boulevard|pkwy|parkway|pl|place|ter|terrace|hwy|highway|loop|trl|trail|cv|cove|row|\d+\s+[NSEW]|[NSEW]))\.?\s+([A-Za-z][A-Za-z .'-]*)$/i);
+      if (m && !/\b(?:st|street|ave|avenue|rd|road|dr|drive|ln|lane|way|blvd|cir|ct|pkwy|pl)\.?$/i.test(m[2])) { street = m[1]; city = m[2].trim(); }
+    }
+    return { street, unit, city, zip, full: raw.trim() };
+  }
 
   function whereOops(text, fields) {
     $('gh-where-msg').textContent = text;
@@ -512,7 +527,8 @@
   function openGate(info, status) {
     info = info || {};
     const district = info.district ? Number(info.district) : null;
-    where = { street: val('gh-street'), unit: val('gh-unit'), zip: val('gh-zip'), district, districtStatus: status };
+    const a = splitAddress(val('gh-addr'));
+    where = { address: a.full, street: a.street, unit: a.unit, city: a.city, zip: a.zip, district, districtStatus: status };
     const box = $('gh-dist');
     if (district === HOME_DISTRICT) {
       box.className = 'gh-dist in';
@@ -535,9 +551,9 @@
     $('gh-where-msg').className = 'gh-msg';
     $('gh-dist').className = 'gh-dist';
     $('gh-gated').style.display = 'none';
-    const missing = ['gh-street', 'gh-zip'].filter(f => !val(f));
-    if (missing.length) return whereOops('Add your street address and ZIP to keep going.', missing);
-    if (val('gh-zip').length !== 5) return whereOops('ZIP needs 5 digits.', ['gh-zip']);
+    const a = splitAddress(val('gh-addr'));
+    if (!a.street) return whereOops('Add your home address to keep going.', ['gh-addr']);
+    if (!a.zip && !a.city) return whereOops('Add your city or ZIP, like "123 N 500 W, Provo 84601".', ['gh-addr']);
 
     $('gh-check').disabled = true;
     $('gh-check').textContent = 'Checking…';
@@ -545,12 +561,12 @@
       const res = await fetch(ENDPOINT, {
         method: 'POST',
         headers: {'Content-Type': 'text/plain;charset=utf-8'},
-        body: JSON.stringify({ action: 'district', street: val('gh-street'), zip: val('gh-zip') })
+        body: JSON.stringify({ action: 'district', street: a.street, zip: a.zip, city: a.city })
       });
       const out = await res.json();
       if (out.status === 'found') openGate(out, 'found');
       else if (out.status === 'not_found' || out.status === 'ambiguous') {
-        whereOops("We couldn't find that address. Double-check it, including N/S/E/W.", ['gh-street']);
+        whereOops("We couldn't find that address. Double-check it, including N/S/E/W and your ZIP.", ['gh-addr']);
         $('gh-where-msg').insertAdjacentHTML('beforeend', ' <button type="button" class="gh-skip" id="gh-skip">Keep going anyway</button>');
         $('gh-skip').addEventListener('click', () => { $('gh-where-msg').className = 'gh-msg'; openGate(null, out.status); });
       } else openGate(null, 'unavailable');
@@ -617,8 +633,10 @@
       privacyRelease: !isBill && $('gh-release').checked,
       optEmail: false,
       optSms: false,
+      address: where ? where.address : '',
       street: where ? where.street : '',
       unit: where ? where.unit : '',
+      city: where ? where.city : '',
       zip: where ? where.zip : '',
       district: where && where.district ? where.district : '',
       districtStatus: where ? where.districtStatus : '',
