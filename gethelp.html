@@ -265,13 +265,13 @@
 <div class="gh-page">
   <h1 class="gh-title">How can I help?</h1>
   <div class="gh-lede">
-    Stuck with a state agency, got an idea for a bill, or want to sit down and talk? Start with your address so we know who represents you. My team reads every message.
+    Stuck with a state agency, got an idea for a bill, or want to sit down and talk? Start with your address so I know who represents you. I read every message.
   </div>
 
   <h2 class="gh-step gh-need"><span>1</span>Where do you live?</h2>
   <form class="gh-where" id="gh-where" novalidate>
     <div class="gh-field"><label for="gh-addr">Home address</label><input type="text" id="gh-addr" autocomplete="street-address" placeholder="e.g. 123 N 500 W, Provo 84601"></div>
-    <p class="gh-hint">This tells us if you're in District 62.</p>
+    <p class="gh-hint">This tells me if you're in District 62.</p>
     <button type="submit" class="gh-send" id="gh-check">Check my district</button>
     <div class="gh-msg" id="gh-where-msg" role="alert"></div>
   </form>
@@ -291,7 +291,7 @@
     <a class="gh-go" href="https://davidforutah.com/meet">Schedule a meeting</a>
   </div>
   <div class="gh-alt" id="gh-alt-other">
-    Email us and we'll get it to the right person.
+    Email me and I'll get it to the right person.
     <a class="gh-go" href="mailto:info@davidforutah.com">Email info@davidforutah.com</a>
   </div>
 
@@ -306,7 +306,7 @@
 
     <div data-mode="help">
       <div class="gh-field">
-        <label for="gh-details">Tell us the whole story</label>
+        <label for="gh-details">Tell me the whole story</label>
         <textarea id="gh-details" maxlength="4000" placeholder="What happened, when, who you've talked to, and what would fix it."></textarea>
       </div>
       <div class="gh-row">
@@ -331,7 +331,7 @@
     </div>
 
     <div data-mode="help">
-    <h2 class="gh-step"><span>4</span>How should we reach you?</h2>
+    <h2 class="gh-step"><span>4</span>How should I reach you?</h2>
     <div class="gh-pills" id="gh-contact">
       <button type="button" class="gh-pill" data-v="Email">Email</button>
       <button type="button" class="gh-pill" data-v="Call">Call</button>
@@ -339,7 +339,7 @@
       <button type="button" class="gh-pill" data-v="None">No need to contact me</button>
     </div>
 
-    <p class="gh-hint gh-anon" id="gh-anon" style="display:none">That's fine. We won't know who sent this, so we can't follow up with you.</p>
+    <p class="gh-hint gh-anon" id="gh-anon" style="display:none">That's fine. I won't know who sent this, so I can't follow up with you.</p>
 
     <div class="gh-you" id="gh-you" style="display:none">
       <div class="gh-field" id="gh-email-field"><label for="gh-email">Your email</label><input type="email" id="gh-email" autocomplete="email"></div>
@@ -357,13 +357,13 @@
 
   <div class="gh-done" id="gh-done">
     <h2>Got it.</h2>
-    <p><span id="gh-ticket-wrap">Your ticket number is<br><code id="gh-ticket"></code><br></span><span id="gh-done-msg">Keep it handy in case you need to follow up. We'll reach out soon.</span></p>
+    <p><span id="gh-ticket-wrap">Your ticket number is<br><code id="gh-ticket"></code><br></span><span id="gh-done-msg">Keep it handy in case you need to follow up. I'll reach out soon.</span></p>
     <button type="button" class="gh-send" id="gh-again">Send another</button>
   </div>
 
   </div>
 
-  <p class="gh-note">What you send goes to Rep. David Chappell's legislative team and stays private to that team. <span data-mode="help">We only share it with an agency if you check the box above.</span></p>
+  <p class="gh-note">What you send stays private to me and my office. <span data-mode="help">I only share it with an agency if you check the box above.</span></p>
 </div>
 </div>
 
@@ -530,7 +530,7 @@
     if (district === HOME_DISTRICT) {
       box.className = 'gh-dist in';
       box.innerHTML = info.next && info.current && !/chappell/i.test(info.current)
-        ? `You're in District 62. ${esc(info.current)} represents you until ${esc(info.nextStarts)}, and I take over that day. My team and I can start helping you now.`
+        ? `You're in District 62. ${esc(info.current)} represents you until ${esc(info.nextStarts)}, and I take over that day. I can start helping you now.`
         : "You're in District 62; I am your representative!";
     } else if (district) {
       box.className = 'gh-dist out';
@@ -538,7 +538,7 @@
         `Here's how you can find their contact info: <a href="https://house.utleg.gov/house-members/" target="_blank" rel="noopener">house.utleg.gov/house-members</a>.`;
     } else {
       box.className = 'gh-dist out';
-      box.textContent = "We couldn't confirm your district, but you can keep going. We'll look it up on our end.";
+      box.textContent = "I couldn't confirm your district, but you can keep going. I'll look it up on my end.";
     }
     $('gh-gated').style.display = '';
   }
@@ -563,7 +563,7 @@
       const out = await res.json();
       if (out.status === 'found') openGate(out, 'found');
       else if (out.status === 'not_found' || out.status === 'ambiguous') {
-        whereOops("We couldn't find that address. Double-check it, including N/S/E/W and your ZIP.", ['gh-addr']);
+        whereOops("I couldn't find that address. Double-check it, including N/S/E/W and your ZIP.", ['gh-addr']);
         $('gh-where-msg').insertAdjacentHTML('beforeend', ' <button type="button" class="gh-skip" id="gh-skip">Keep going anyway</button>');
         $('gh-skip').addEventListener('click', () => { $('gh-where-msg').className = 'gh-msg'; openGate(null, out.status); });
       } else openGate(null, 'unavailable');
@@ -652,9 +652,9 @@
       $('gh-ticket').textContent = out.ticket;
       $('gh-ticket-wrap').style.display = isBill ? 'none' : '';
       $('gh-done-msg').textContent = isBill
-        ? 'Thanks for sharing your idea. We read every one.'
+        ? 'Thanks for sharing your idea. I read every one.'
         : reach
-        ? "Keep it handy in case you need to follow up. We'll reach out soon."
+        ? "Keep it handy in case you need to follow up. I'll reach out soon."
         : 'Thanks for telling us. Keep this number handy if you ever want to follow up.';
       $('gh-form').style.display = 'none';
       $('gh-done').style.display = 'block';
@@ -662,7 +662,7 @@
     } catch (err) {
       oops(err.message && err.message !== 'failed' && !/fetch|JSON/i.test(err.message)
         ? err.message
-        : "Something broke on our end. Try again, or email info@davidforutah.com.");
+        : "Something broke on my end. Try again, or email info@davidforutah.com.");
       $('gh-send').disabled = false;
       $('gh-send').textContent = 'Send it';
     }
