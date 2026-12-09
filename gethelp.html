@@ -335,6 +335,7 @@
       </div>
     </div>
 
+    <div data-mode="help">
     <h2 class="gh-step"><span>4</span>How should we reach you?</h2>
     <div class="gh-pills" id="gh-contact">
       <button type="button" class="gh-pill" data-v="Email">Email</button>
@@ -348,6 +349,7 @@
     <div class="gh-you" id="gh-you" style="display:none">
       <div class="gh-field" id="gh-email-field"><label for="gh-email">Your email</label><input type="email" id="gh-email" autocomplete="email"></div>
       <div class="gh-field" id="gh-phone-field"><label for="gh-phone" id="gh-phone-label">Your phone number</label><input type="tel" id="gh-phone" autocomplete="tel"></div>
+    </div>
     </div>
 
     <div class="gh-trap" aria-hidden="true">
@@ -428,6 +430,7 @@
       $('gh-msg').className = 'gh-msg';
     }
     mode = m;
+    if (m === 'bill') setContact(''); // bill ideas are one-way, no follow-up
     const cfg = MODES[m];
     document.querySelectorAll('.gh [data-mode]').forEach(el => {
       el.style.display = el.dataset.mode === m ? '' : 'none';
@@ -655,7 +658,9 @@
       const out = await res.json();
       if (!out.ok) throw new Error(out.error || 'failed');
       $('gh-ticket').textContent = out.ticket;
-      $('gh-done-msg').textContent = reach
+      $('gh-done-msg').textContent = isBill
+        ? 'Thanks for sharing your idea. We read every one.'
+        : reach
         ? "Keep it handy in case you need to follow up. We'll reach out soon."
         : 'Thanks for telling us. Keep this number handy if you ever want to follow up.';
       $('gh-form').style.display = 'none';
