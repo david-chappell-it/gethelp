@@ -534,7 +534,7 @@
       box.className = 'gh-dist in';
       box.innerHTML = info.next && info.current && !/chappell/i.test(info.current)
         ? `You're in District 62. ${esc(info.current)} represents you until ${esc(info.nextStarts)}, and I take over that day. My team and I can start helping you now.`
-        : "You're in District 62. I'm your representative, so let's get you sorted.";
+        : "You're in District 62; I am your representative!";
     } else if (district) {
       box.className = 'gh-dist out';
       box.innerHTML = `You're not in my district. You're in House District ${district}. ` + repLine(info) +
