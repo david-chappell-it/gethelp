@@ -290,13 +290,13 @@
 
     <div class="gh-field" style="margin-top:14px">
       <label for="gh-summary" id="gh-summary-label">One-line summary</label>
-      <input type="text" id="gh-summary" maxlength="90" placeholder="e.g. Unemployment claim stuck for 6 weeks" required>
+      <input type="text" id="gh-summary" maxlength="90" placeholder="e.g. Unemployment claim stuck for 6 weeks">
     </div>
 
     <div data-mode="help">
       <div class="gh-field">
         <label for="gh-details">Tell us the whole story</label>
-        <textarea id="gh-details" maxlength="4000" placeholder="What happened, when, who you've talked to, and what would fix it." required></textarea>
+        <textarea id="gh-details" maxlength="4000" placeholder="What happened, when, who you've talked to, and what would fix it."></textarea>
       </div>
       <div class="gh-row">
         <div class="gh-field"><label for="gh-agency">Agency or office involved <i>(if any)</i></label><input type="text" id="gh-agency" placeholder="e.g. DWS, DMV, Provo City"></div>
@@ -311,11 +311,11 @@
     <div data-mode="bill">
       <div class="gh-field">
         <label for="gh-problem">What's the problem?</label>
-        <textarea id="gh-problem" maxlength="4000" placeholder="What's going wrong, who it affects, and how you've run into it." required></textarea>
+        <textarea id="gh-problem" maxlength="4000" placeholder="What's going wrong, who it affects, and how you've run into it."></textarea>
       </div>
       <div class="gh-field">
         <label for="gh-solution">What should the state do instead?</label>
-        <textarea id="gh-solution" maxlength="4000" placeholder="Your fix, in plain words. No legal language needed." required></textarea>
+        <textarea id="gh-solution" maxlength="4000" placeholder="Your fix, in plain words. No legal language needed."></textarea>
       </div>
       <div class="gh-row">
         <div class="gh-field"><label for="gh-otherstate">Another state that does this <i>(if any)</i></label><input type="text" id="gh-otherstate" placeholder="e.g. Colorado, 2023"></div>
@@ -391,14 +391,14 @@
       summaryLabel: 'One-line summary',
       summaryPlaceholder: 'e.g. Unemployment claim stuck for 6 weeks',
       issues: ISSUES,
-      required: ['gh-details']
+      required: []
     },
     bill: {
       step3: 'Your bill idea',
       summaryLabel: 'Your idea in one line',
       summaryPlaceholder: 'e.g. Let renters see a unit\'s repair history before signing',
       issues: BILL_TOPICS,
-      required: ['gh-problem', 'gh-solution']
+      required: []
     }
   };
 
@@ -501,16 +501,8 @@
     const reach = contact && contact !== 'None';
     const byEmail = contact === 'Email';
     const byPhone = contact === 'Call' || contact === 'Text';
-    const missing = ['gh-summary', ...MODES[mode].required].filter(f => !val(f));
-    if (missing.length) return oops('Fill in the highlighted fields.', missing);
-    if (!contact) {
-      $('gh-contact').scrollIntoView({behavior: 'smooth', block: 'center'});
-      return oops('Pick how we should reach you.');
-    }
-    if (byEmail && !val('gh-email')) return oops('Add your email so we can reach you.', ['gh-email']);
-    if (byPhone && !val('gh-phone')) return oops('Add your phone number so we can reach you.', ['gh-phone']);
-    if (byEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('gh-email'))) return oops('That email looks off.', ['gh-email']);
-    if (byPhone && val('gh-phone').replace(/\D/g, '').length < 10) return oops('Phone needs 10 digits.', ['gh-phone']);
+    if (byEmail && val('gh-email') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('gh-email'))) return oops('That email looks off.', ['gh-email']);
+    if (byPhone && val('gh-phone') && val('gh-phone').replace(/\D/g, '').length < 10) return oops('Phone needs 10 digits.', ['gh-phone']);
 
     const data = {
       type: mode,
@@ -527,7 +519,7 @@
       solution: isBill ? val('gh-solution') : '',
       otherState: isBill ? val('gh-otherstate') : '',
       existingLaw: isBill ? val('gh-law') : '',
-      preferredContact: contact,
+      preferredContact: contact || 'None',
       privacyRelease: !isBill && $('gh-release').checked,
       optEmail: false,
       optSms: false,
