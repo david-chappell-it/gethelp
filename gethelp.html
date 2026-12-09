@@ -297,7 +297,6 @@
 
   <form class="gh-form" id="gh-form" novalidate style="display:none">
     <h2 class="gh-step"><span>3</span><em id="gh-step3">What's going on?</em></h2>
-    <span class="gh-label">Pick up to 3 <i>(optional)</i></span>
     <div class="gh-issues" id="gh-issues"></div>
 
     <div class="gh-field" style="margin-top:14px">
@@ -375,7 +374,6 @@
 <script>
 (function () {
   const ENDPOINT = 'https://script.google.com/macros/s/AKfycbxzOfcYK_dvjrSphJiinHaRZdBfNVB8OqwIZEauPKOn8eiJQjumYSPSXMQjQvgt2VZJ2Q/exec';
-  const MAX_ISSUES = 3;
 
   const ISSUES = [
     {id:'benefits', icon:'🛒', label:'Benefits', sub:'Unemployment, SNAP, child care'},
@@ -464,7 +462,7 @@
     if (!b) return;
     const id = b.dataset.id;
     if (picked.has(id)) picked.delete(id);
-    else if (picked.size < MAX_ISSUES) picked.add(id);
+    else picked.add(id);
     b.classList.toggle('on', picked.has(id));
   });
 
