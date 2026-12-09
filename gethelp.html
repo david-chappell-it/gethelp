@@ -357,7 +357,7 @@
 
   <div class="gh-done" id="gh-done">
     <h2>Got it.</h2>
-    <p>Your ticket number is<br><code id="gh-ticket"></code><br><span id="gh-done-msg">Keep it handy in case you need to follow up. We'll reach out soon.</span></p>
+    <p><span id="gh-ticket-wrap">Your ticket number is<br><code id="gh-ticket"></code><br></span><span id="gh-done-msg">Keep it handy in case you need to follow up. We'll reach out soon.</span></p>
     <button type="button" class="gh-send" id="gh-again">Send another</button>
   </div>
 
@@ -650,6 +650,7 @@
       const out = await res.json();
       if (!out.ok) throw new Error(out.error || 'failed');
       $('gh-ticket').textContent = out.ticket;
+      $('gh-ticket-wrap').style.display = isBill ? 'none' : '';
       $('gh-done-msg').textContent = isBill
         ? 'Thanks for sharing your idea. We read every one.'
         : reach
