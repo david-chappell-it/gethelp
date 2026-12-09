@@ -504,7 +504,8 @@
     const cur = esc(info.current), next = esc(info.next);
     if (!cur) return '';
     if (!next) return `Your representative is ${cur}. `;
-    if (next === cur) return `Your representative is ${cur}, who was re-elected for the term starting ${esc(info.nextStarts)}. `;
+    const last = n => n.trim().split(/\s+/).pop().toLowerCase();
+    if (last(next) === last(cur)) return `Your representative is ${cur}. `;
     return `Your representative is ${cur} until ${esc(info.nextStarts)}. Then your representative will be ${next}. `;
   }
 
@@ -515,14 +516,13 @@
     const box = $('gh-dist');
     if (district === HOME_DISTRICT) {
       box.className = 'gh-dist in';
-      box.innerHTML = info.next && esc(info.next) !== esc(info.current)
+      box.innerHTML = info.next && info.current && !/chappell/i.test(info.current)
         ? `You're in District 62. ${esc(info.current)} represents you until ${esc(info.nextStarts)}, and I take over that day. My team and I can start helping you now.`
         : "You're in District 62. I'm your representative, so let's get you sorted.";
     } else if (district) {
       box.className = 'gh-dist out';
       box.innerHTML = `You're not in my district. You're in House District ${district}. ` + repLine(info) +
-        `Here's how you can find their contact info: <a href="https://house.utleg.gov/house-members/" target="_blank" rel="noopener">house.utleg.gov/house-members</a>. ` +
-        `You can still send this to my team below.`;
+        `Here's how you can find their contact info: <a href="https://house.utleg.gov/house-members/" target="_blank" rel="noopener">house.utleg.gov/house-members</a>.`;
     } else {
       box.className = 'gh-dist out';
       box.textContent = "We couldn't confirm your district, but you can keep going. We'll look it up on our end.";
