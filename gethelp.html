@@ -248,7 +248,7 @@
   }
 
   .gh-where .gh-send { margin-top: 1rem; }
-  .gh-dist { display: none; margin-top: 1rem; padding: 12px 14px; border-radius: 12px; font-size: 15px; line-height: 1.6; }
+  .gh-dist { display: none; margin: 1rem 0 2rem; padding: 12px 14px; border-radius: 12px; font-size: 15px; line-height: 1.6; }
   .gh-dist.in { display: block; background: var(--green-light); color: var(--green-dark); }
   .gh-dist.out { display: block; background: var(--light); border: 1.5px solid var(--border); }
   .gh-dist a { color: var(--brown); font-weight: 600; }
@@ -287,17 +287,12 @@
     <button type="button" class="gh-pill" data-v="help">Help with a problem</button>
     <button type="button" class="gh-pill" data-v="bill">A bill idea</button>
     <button type="button" class="gh-pill" data-v="meet">Meet with me</button>
-    <button type="button" class="gh-pill" data-v="media">Media request</button>
     <button type="button" class="gh-pill" data-v="other">Something else</button>
   </div>
 
   <div class="gh-alt" id="gh-alt-meet">
     Want to sit down and talk? Pick a time that works for you.
     <a class="gh-go" href="https://davidforutah.com/meet">Schedule a meeting</a>
-  </div>
-  <div class="gh-alt" id="gh-alt-media">
-    Reporters, please email us with your request and we'll get it to the right person.
-    <a class="gh-go" href="mailto:info@davidforutah.com?subject=Media%20request">Email info@davidforutah.com</a>
   </div>
   <div class="gh-alt" id="gh-alt-other">
     Email us and we'll get it to the right person.
@@ -454,7 +449,7 @@
     if (!b) return;
     const t = b.dataset.v;
     $('gh-type').querySelectorAll('.gh-pill').forEach(p => p.classList.toggle('on', p === b));
-    ['meet', 'media', 'other'].forEach(k => { $('gh-alt-' + k).style.display = k === t ? 'block' : 'none'; });
+    ['meet', 'other'].forEach(k => { $('gh-alt-' + k).style.display = k === t ? 'block' : 'none'; });
     const isForm = t === 'help' || t === 'bill';
     if (isForm && t !== mode) $('gh-done').style.display = 'none';
     if (isForm) setMode(t);
