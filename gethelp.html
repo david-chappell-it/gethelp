@@ -247,6 +247,9 @@
     font-weight: 600;
   }
 
+  .gh-go-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 1rem; }
+  .gh .gh-alt .gh-go-pair a.gh-go { margin-top: 0; }
+
   .gh-where .gh-send { margin-top: 1rem; }
   .gh-dist { display: none; margin: 1rem 0 2rem; padding: 12px 14px; border-radius: 12px; font-size: 15px; line-height: 1.6; }
   .gh-dist.in { display: block; background: var(--green-light); color: var(--green-dark); }
@@ -291,8 +294,11 @@
     <a class="gh-go" href="https://davidforutah.com/meet">Schedule a meeting</a>
   </div>
   <div class="gh-alt" id="gh-alt-other">
-    Email me and I'll get it to the right person.
-    <a class="gh-go" href="mailto:info@davidforutah.com">Email info@davidforutah.com</a>
+    Email or text me and I'll get it to the right person.
+    <div class="gh-go-pair">
+      <a class="gh-go" href="mailto:info@davidforutah.com">Email me</a>
+      <a class="gh-go" href="sms:8019602217">Text me</a>
+    </div>
   </div>
 
   <form class="gh-form" id="gh-form" novalidate style="display:none">
