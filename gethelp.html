@@ -328,6 +328,11 @@
         <label for="gh-solution">What should the state do instead?</label>
         <textarea id="gh-solution" maxlength="4000" placeholder="Your fix, in plain words. No legal language needed."></textarea>
       </div>
+      <div class="gh-field">
+        <label for="gh-billemail">Your email <i>(optional)</i></label>
+        <input type="email" id="gh-billemail" autocomplete="email">
+        <p class="gh-hint">I read every idea, but I don't reply to them. Leave your email only if you're OK with me reaching out if I have a question.</p>
+      </div>
     </div>
 
     <div data-mode="help">
@@ -609,11 +614,12 @@
     const byEmail = contact === 'Email';
     const byPhone = contact === 'Call' || contact === 'Text';
     if (byEmail && val('gh-email') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('gh-email'))) return oops('That email looks off.', ['gh-email']);
+    if (isBill && val('gh-billemail') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('gh-billemail'))) return oops('That email looks off.', ['gh-billemail']);
     if (byPhone && val('gh-phone') && val('gh-phone').replace(/\D/g, '').length < 10) return oops('Phone needs 10 digits.', ['gh-phone']);
 
     const data = {
       type: mode,
-      email: byEmail ? val('gh-email') : '',
+      email: isBill ? val('gh-billemail') : (byEmail ? val('gh-email') : ''),
       phone: byPhone ? val('gh-phone') : '',
       issues: picked.size ? [...picked] : ['other'],
       summary: val('gh-summary'),
@@ -624,7 +630,7 @@
       caseNumber: isBill ? '' : val('gh-case'),
       problem: isBill ? val('gh-problem') : '',
       solution: isBill ? val('gh-solution') : '',
-      preferredContact: contact || 'None',
+      preferredContact: isBill ? (val('gh-billemail') ? 'Email' : 'None') : (contact || 'None'),
       privacyRelease: !isBill && $('gh-release').checked,
       optEmail: false,
       optSms: false,
