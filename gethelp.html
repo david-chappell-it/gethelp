@@ -328,10 +328,6 @@
         <label for="gh-solution">What should the state do instead?</label>
         <textarea id="gh-solution" maxlength="4000" placeholder="Your fix, in plain words. No legal language needed."></textarea>
       </div>
-      <div class="gh-row">
-        <div class="gh-field"><label for="gh-otherstate">Another state that does this <i>(if any)</i></label><input type="text" id="gh-otherstate" placeholder="e.g. Colorado, 2023"></div>
-        <div class="gh-field"><label for="gh-law">Current Utah law involved <i>(if known)</i></label><input type="text" id="gh-law" placeholder="e.g. Utah Code 57-22"></div>
-      </div>
     </div>
 
     <div data-mode="help">
@@ -628,8 +624,6 @@
       caseNumber: isBill ? '' : val('gh-case'),
       problem: isBill ? val('gh-problem') : '',
       solution: isBill ? val('gh-solution') : '',
-      otherState: isBill ? val('gh-otherstate') : '',
-      existingLaw: isBill ? val('gh-law') : '',
       preferredContact: contact || 'None',
       privacyRelease: !isBill && $('gh-release').checked,
       optEmail: false,
