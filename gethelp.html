@@ -502,15 +502,30 @@
     (fields || []).forEach(f => $(f).classList.add('bad'));
   }
 
-  function openGate(district, status) {
+  const esc = t => String(t || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  // who represents them now, and who takes over when the new term starts
+  function repLine(info) {
+    const cur = esc(info.current), next = esc(info.next);
+    if (!cur) return '';
+    if (!next) return `Your representative is ${cur}. `;
+    if (next === cur) return `Your representative is ${cur}, who was re-elected for the term starting ${esc(info.nextStarts)}. `;
+    return `Your representative is ${cur} until ${esc(info.nextStarts)}. Then your representative will be ${next}. `;
+  }
+
+  function openGate(info, status) {
+    info = info || {};
+    const district = info.district ? Number(info.district) : null;
     where = { street: val('gh-street'), unit: val('gh-unit'), zip: val('gh-zip'), district, districtStatus: status };
     const box = $('gh-dist');
     if (district === HOME_DISTRICT) {
       box.className = 'gh-dist in';
-      box.textContent = "You're in District 62. I'm your representative, so let's get you sorted.";
+      box.innerHTML = info.next && esc(info.next) !== esc(info.current)
+        ? `You're in District 62. ${esc(info.current)} represents you until ${esc(info.nextStarts)}, and I take over that day. My team and I can start helping you now.`
+        : "You're in District 62. I'm your representative, so let's get you sorted.";
     } else if (district) {
       box.className = 'gh-dist out';
-      box.innerHTML = `You're not in my district. You're in House District ${district}, which is represented by someone else. ` +
+      box.innerHTML = `You're not in my district. You're in House District ${district}. ` + repLine(info) +
         `Here's how you can find their contact info: <a href="https://house.utleg.gov/house-members/" target="_blank" rel="noopener">house.utleg.gov/house-members</a>. ` +
         `You can still send this to my team below.`;
     } else {
@@ -538,7 +553,7 @@
         body: JSON.stringify({ action: 'district', street: val('gh-street'), zip: val('gh-zip') })
       });
       const out = await res.json();
-      if (out.status === 'found') openGate(Number(out.district), 'found');
+      if (out.status === 'found') openGate(out, 'found');
       else if (out.status === 'not_found' || out.status === 'ambiguous') {
         whereOops("We couldn't find that address. Double-check it, including N/S/E/W.", ['gh-street']);
         $('gh-where-msg').insertAdjacentHTML('beforeend', ' <button type="button" class="gh-skip" id="gh-skip">Keep going anyway</button>');
