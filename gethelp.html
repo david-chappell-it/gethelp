@@ -283,7 +283,7 @@
   .gh-dist { display: none; margin: 1rem 0 0; padding: 12px 14px; border-radius: 12px; font-size: 15px; line-height: 1.6; }
   .gh-dist.in { display: block; background: var(--green-light); color: var(--green-dark); }
   .gh-dist.out { display: block; background: var(--light); border: 1.5px solid var(--border); }
-  .gh-dist a { color: var(--brown); font-weight: 600; }
+  .gh-dist a, .gh-hint a { color: var(--brown); font-weight: 600; }
   .gh-msg .gh-skip, .gh-dist button { margin-left: 4px; border: none; background: none; color: var(--brown); font: inherit; text-decoration: underline; cursor: pointer; }
 
   .gh .gh-note { font-size: 12.5px; color: var(--muted); line-height: 1.55; margin-top: 2.5rem !important; }
@@ -337,7 +337,7 @@
     </div>
 
     <div data-mode="weigh">
-      <h2 class="gh-step"><span>2</span>Which bill?</h2>
+      <h2 class="gh-step"><span>2</span>Which 2027 bill?</h2>
       <div class="gh-bill">
         <div class="gh-field">
           <label for="gh-btype">Type</label>
@@ -354,6 +354,7 @@
         </div>
         <div class="gh-field"><label for="gh-bnum">Number</label><input type="text" id="gh-bnum" inputmode="numeric" maxlength="4" placeholder="e.g. 101"></div>
       </div>
+      <p class="gh-hint">Bills from the 2027 General Session only. Numbers start over each year, so HB 101 from 2026 is a different bill. Look them up at <a href="https://le.utah.gov" target="_blank" rel="noopener">le.utah.gov</a>.</p>
 
       <h2 class="gh-step"><span>3</span>Where do you stand?</h2>
       <div class="gh-pills" id="gh-stance">
