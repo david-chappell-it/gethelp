@@ -81,7 +81,7 @@
   .gh-form .gh-row + .gh-field,
   .gh-form .gh-field + .gh-row,
   .gh-form .gh-field + .gh-field { margin-top: 10px; }
-  .gh-form .gh-row > .gh-field { margin-top: 0; }
+  .gh-form .gh-row > .gh-field, .gh-form .gh-bill > .gh-field { margin-top: 0; }
   .gh-form > [data-mode] > .gh-field:first-child { margin-top: 14px; }
 
   .gh-field label, .gh-label {
@@ -264,7 +264,7 @@
     outline: none;
   }
   .gh select:focus { border-color: var(--brown); }
-  .gh-step i.gh-opt { font-style: normal; font-size: .6em; color: var(--muted); }
+  .gh .gh-bill select, .gh .gh-bill input { height: 42px; }
   .gh-look {
     margin-top: 10px;
     padding: 8px 17px;
@@ -364,11 +364,11 @@
         <button type="button" class="gh-pill" data-v="Strongly oppose">Strongly oppose</button>
       </div>
       <div class="gh-field" id="gh-cond-field" style="display:none;margin-top:14px">
-        <label for="gh-cond">What would get you to support it? <i>(optional)</i></label>
+        <label for="gh-cond">What would get you to support it?</label>
         <input type="text" id="gh-cond" maxlength="300" placeholder="e.g. If it exempted small landlords">
       </div>
 
-      <h2 class="gh-step"><span>4</span>Your thoughts <i class="gh-opt">(optional)</i></h2>
+      <h2 class="gh-step"><span>4</span>Your thoughts</h2>
       <div class="gh-field">
         <textarea id="gh-thoughts" maxlength="4000" placeholder="Why you feel this way, and how it would affect you or people you know."></textarea>
       </div>
