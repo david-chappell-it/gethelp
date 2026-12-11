@@ -257,7 +257,7 @@
   .gh-go-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 1rem; }
   .gh .gh-alt .gh-go-pair a.gh-go { margin-top: 0; }
 
-  .gh-bill { display: grid; grid-template-columns: 2fr 1fr; gap: 10px 12px; }
+  .gh-bill { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 10px 12px; }
   .gh select {
     width: 100%;
     padding: 9px 14px;
@@ -343,8 +343,18 @@
     </div>
 
     <div data-mode="weigh">
-      <h2 class="gh-step"><span>2</span>Which 2027 bill?</h2>
+      <h2 class="gh-step"><span>2</span>Which bill?</h2>
       <div class="gh-bill">
+        <div class="gh-field">
+          <label for="gh-bsession">Session</label>
+          <select id="gh-bsession">
+            <option value="2027" selected>2027</option>
+            <option value="2026">2026</option>
+            <option value="2025">2025</option>
+            <option value="2024">2024</option>
+            <option value="2023">2023</option>
+          </select>
+        </div>
         <div class="gh-field">
           <label for="gh-btype">Type</label>
           <select id="gh-btype">
@@ -360,7 +370,7 @@
         </div>
         <div class="gh-field"><label for="gh-bnum">Number</label><input type="text" id="gh-bnum" inputmode="numeric" maxlength="4" placeholder="e.g. 101"></div>
       </div>
-      <p class="gh-hint">Bills from the 2027 General Session only. Numbers start over each year, so HB 101 from 2026 is a different bill. Look them up at <a href="https://le.utah.gov" target="_blank" rel="noopener">le.utah.gov</a>.</p>
+      <p class="gh-hint">Pick the year the bill was filed. Numbers start over each year, so HB 101 in 2027 is a different bill from HB 101 in 2026. Look them up at <a href="https://le.utah.gov" target="_blank" rel="noopener">le.utah.gov</a>.</p>
 
       <h2 class="gh-step"><span>3</span>Where do you stand?</h2>
       <div class="gh-pills" id="gh-stance">
@@ -748,6 +758,7 @@
 
   $('gh-again').addEventListener('click', () => {
     $('gh-form').reset();
+    $('gh-bsession').value = '2027';
     picked.clear();
     where = null;
     $('gh-dist').className = 'gh-dist';
@@ -804,6 +815,7 @@
 
     const data = isWeigh ? {
       type: 'weighin',
+      session: $('gh-bsession').value,
       billType: $('gh-btype').value,
       billNumber: val('gh-bnum'),
       stance,
