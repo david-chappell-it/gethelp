@@ -234,6 +234,7 @@
   }
   .gh-send:hover { background: var(--green-dark); }
   .gh-send:disabled { opacity: .6; cursor: wait; }
+  .gh .gh-send.locked, .gh .gh-send.locked:hover { background: #b9ae8a; color: var(--light); opacity: 1; cursor: not-allowed; }
 
   .gh-msg { margin-top: 12px; font-size: 15px; line-height: 1.55; display: none; }
   .gh-msg.err { display: block; color: var(--red); }
@@ -332,7 +333,7 @@
     <a class="gh-go" id="gh-mgo" href="https://davidforutah.com/meet" style="display:none">Schedule a meeting</a>
   </div>
   <div class="gh-alt" id="gh-alt-other">
-    Email or text me and I'll get it to the right person.
+    Email or text me and I'll get your message to the right person.
     <div class="gh-go-pair">
       <a class="gh-go" href="mailto:info@davidforutah.com">Email info@davidforutah.com</a>
       <a class="gh-go" href="sms:8019602217">Text 801-960-2217</a>
@@ -532,6 +533,15 @@
   const picked = new Set();
   let contact = '';
   let mode = 'help';
+  let where = null;
+
+  // Help requests and weigh-ins need a district check before they can send. Bill ideas don't.
+  function readySend() {
+    const ok = mode === 'bill' || (where && (where.districtStatus === 'found' || where.districtStatus === 'unavailable'));
+    $('gh-send').disabled = !ok;
+    $('gh-send').classList.toggle('locked', !ok);
+    $('gh-send').textContent = ok ? 'Send it' : 'Check your district to send';
+  }
 
   function setMode(m) {
     if (m !== mode) {
@@ -552,6 +562,7 @@
     $('gh-issues').innerHTML = cfg.issues.map(i =>
       `<button type="button" class="gh-issue${picked.has(i.id) ? ' on' : ''}" data-id="${i.id}"><b>${i.icon}</b><span>${i.label}${i.sub ? `<small>${i.sub}</small>` : ''}</span></button>`
     ).join('');
+    readySend();
   }
 
   $('gh-type').addEventListener('click', e => {
@@ -604,7 +615,6 @@
 
   // address check: last step, optional, runs on its own or right before sending
   const HOME_DISTRICT = 62;
-  let where = null;
 
   // Splits one typed line into street, unit, city and ZIP.
   // "123 N 500 W Apt 4, Provo, UT 84601" -> street "123 N 500 W", unit "Apt 4", city "Provo", zip "84601"
@@ -691,13 +701,14 @@
       if (out.status === 'found') showDistrict(out, 'found');
       else if (out.status === 'not_found' || out.status === 'ambiguous') {
         showDistrict(null, out.status);
-        if (!sending) whereOops("I couldn't find that address. Double-check it, including N/S/E/W and your ZIP. You can still send this.", ['gh-addr']);
+        if (!sending) whereOops("I couldn't find that address. Double-check it, including N/S/E/W and your ZIP." + (mode === 'bill' ? ' You can still send this.' : ''), ['gh-addr']);
       } else showDistrict(null, 'unavailable');
     } catch (err) {
       showDistrict(null, 'unavailable');
     }
     $('gh-check').disabled = false;
     $('gh-check').textContent = 'Check my district';
+    readySend();
     return true;
   }
 
@@ -707,6 +718,7 @@
     where = null;
     $('gh-dist').className = 'gh-dist';
     $('gh-where-msg').className = 'gh-msg';
+    readySend();
   });
 
   $('gh-addr').addEventListener('keydown', e => {
@@ -772,8 +784,7 @@
     setMode(mode);
     setContact('');
     setStance('');
-    $('gh-send').disabled = false;
-    $('gh-send').textContent = 'Send it';
+    readySend();
     $('gh-msg').className = 'gh-msg';
     $('gh-done').style.display = 'none';
     $('gh-form').style.display = '';
@@ -799,6 +810,7 @@
 
     const isBill = mode === 'bill';
     const isWeigh = mode === 'weigh';
+    if ($('gh-send').classList.contains('locked')) return;
     if (isWeigh) {
       $('gh-bnum').value = val('gh-bnum').replace(/\D/g, '');
       if (!val('gh-bnum')) return oops('Add the bill number.', ['gh-bnum']);
@@ -814,8 +826,7 @@
     $('gh-send').disabled = true;
     $('gh-send').textContent = 'Sending…';
     if (!(await checkDistrict(true))) {
-      $('gh-send').disabled = false;
-      $('gh-send').textContent = 'Send it';
+      readySend();
       return oops('Fix your address above, or clear it to send without one.', ['gh-addr']);
     }
 
@@ -877,8 +888,7 @@
         : reach
         ? "Keep it handy in case you need to follow up. I'll reach out soon."
         : 'Thanks for telling me. Keep this number handy if you ever want to follow up.';
-      $('gh-send').disabled = false;
-      $('gh-send').textContent = 'Send it';
+      readySend();
       $('gh-done-dist').className = $('gh-dist').className;
       $('gh-done-dist').innerHTML = $('gh-dist').innerHTML;
       $('gh-form').style.display = 'none';
@@ -888,8 +898,7 @@
       oops(err.message && err.message !== 'failed' && !/fetch|JSON/i.test(err.message)
         ? err.message
         : "Something broke on my end. Try again, or email info@davidforutah.com.");
-      $('gh-send').disabled = false;
-      $('gh-send').textContent = 'Send it';
+      readySend();
     }
   });
 })();
