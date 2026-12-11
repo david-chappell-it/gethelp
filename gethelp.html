@@ -235,6 +235,7 @@
   .gh-done { display: none; text-align: center; padding: 2rem .5rem; }
   .gh-done h2 { font-family: 'VS John Muir Serif', serif; color: var(--green); font-size: 1.6rem; margin-bottom: .5rem; }
   .gh-done p { font-size: 16px; line-height: 1.65; }
+  .gh-done .gh-dist { text-align: left; margin-top: 1.25rem; }
   .gh-done code {
     display: inline-block;
     margin: .6rem 0;
@@ -250,8 +251,22 @@
   .gh-go-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 1rem; }
   .gh .gh-alt .gh-go-pair a.gh-go { margin-top: 0; }
 
-  .gh-where .gh-send { margin-top: 1rem; }
-  .gh-dist { display: none; margin: 1rem 0 2rem; padding: 12px 14px; border-radius: 12px; font-size: 15px; line-height: 1.6; }
+  .gh-look {
+    margin-top: 10px;
+    padding: 8px 17px;
+    border-radius: 20px;
+    border: 2px solid var(--green);
+    background: var(--light);
+    color: var(--green-dark);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .gh-look:hover { background: var(--green-light); }
+  .gh-look:disabled { opacity: .6; cursor: wait; }
+  .gh-dist { display: none; margin: 1rem 0 0; padding: 12px 14px; border-radius: 12px; font-size: 15px; line-height: 1.6; }
   .gh-dist.in { display: block; background: var(--green-light); color: var(--green-dark); }
   .gh-dist.out { display: block; background: var(--light); border: 1.5px solid var(--border); }
   .gh-dist a { color: var(--brown); font-weight: 600; }
@@ -268,20 +283,10 @@
 <div class="gh-page">
   <h1 class="gh-title">How can I help?</h1>
   <div class="gh-lede">
-    Stuck with a state agency, got an idea for a bill, or want to sit down and talk? Start with your address so I know who represents you. I read every message.
+    Stuck with a state agency, got an idea for a bill, or want to sit down and talk? Add your address at the end so I know who represents you. I read every message.
   </div>
 
-  <h2 class="gh-step gh-need"><span>1</span>Where do you live?</h2>
-  <form class="gh-where" id="gh-where" novalidate>
-    <div class="gh-field"><label for="gh-addr">Home address</label><input type="text" id="gh-addr" autocomplete="street-address" placeholder="e.g. 123 N 500 W, Provo 84601"></div>
-    <p class="gh-hint">This tells me if you're in District 62.</p>
-    <button type="submit" class="gh-send" id="gh-check">Check my district</button>
-    <div class="gh-msg" id="gh-where-msg" role="alert"></div>
-  </form>
-  <div class="gh-dist" id="gh-dist"></div>
-
-  <div id="gh-gated" style="display:none">
-  <h2 class="gh-step gh-need"><span>2</span>What do you need?</h2>
+  <h2 class="gh-step gh-need"><span>1</span>What do you need?</h2>
   <div class="gh-pills" id="gh-type">
     <button type="button" class="gh-pill" data-v="help">Help with a problem</button>
     <button type="button" class="gh-pill" data-v="bill">A bill idea</button>
@@ -302,7 +307,7 @@
   </div>
 
   <form class="gh-form" id="gh-form" novalidate style="display:none">
-    <h2 class="gh-step"><span>3</span><em id="gh-step3">What's going on?</em></h2>
+    <h2 class="gh-step"><span>2</span><em id="gh-step3">What's going on?</em></h2>
     <div class="gh-issues" id="gh-issues"></div>
 
     <div class="gh-field" style="margin-top:14px">
@@ -342,7 +347,7 @@
     </div>
 
     <div data-mode="help">
-    <h2 class="gh-step"><span>4</span>How should I reach you?</h2>
+    <h2 class="gh-step"><span>3</span>How should I reach you?</h2>
     <div class="gh-pills" id="gh-contact">
       <button type="button" class="gh-pill" data-v="Email">Email</button>
       <button type="button" class="gh-pill" data-v="Call">Call</button>
@@ -358,6 +363,15 @@
     </div>
     </div>
 
+    <div class="gh-where">
+      <h2 class="gh-step"><span id="gh-where-num">4</span>Where do you live?</h2>
+      <div class="gh-field"><label for="gh-addr">Home address</label><input type="text" id="gh-addr" autocomplete="street-address" placeholder="e.g. 123 N 500 W, Provo 84601"></div>
+      <p class="gh-hint">This tells me if you're in District 62.</p>
+      <button type="button" class="gh-look" id="gh-check">Check my district</button>
+      <div class="gh-msg" id="gh-where-msg" role="alert"></div>
+      <div class="gh-dist" id="gh-dist"></div>
+    </div>
+
     <div class="gh-trap" aria-hidden="true">
       <label for="gh-website">Leave this empty</label><input type="text" id="gh-website" tabindex="-1" autocomplete="off">
     </div>
@@ -369,9 +383,8 @@
   <div class="gh-done" id="gh-done">
     <h2>Got it.</h2>
     <p><span id="gh-ticket-wrap">Your ticket number is<br><code id="gh-ticket"></code><br></span><span id="gh-done-msg">Keep it handy in case you need to follow up. I'll reach out soon.</span></p>
+    <div class="gh-dist" id="gh-done-dist"></div>
     <button type="button" class="gh-send" id="gh-again">Send another</button>
-  </div>
-
   </div>
 
   <p class="gh-note">What you send stays private to me and my office. <span data-mode="help">I only share it with an agency if you check the box above.</span></p>
@@ -441,6 +454,7 @@
       el.style.display = el.dataset.mode === m ? '' : 'none';
     });
     $('gh-step3').textContent = cfg.step3;
+    $('gh-where-num').textContent = m === 'bill' ? '3' : '4';
     $('gh-summary-label').textContent = cfg.summaryLabel;
     $('gh-summary').placeholder = cfg.summaryPlaceholder;
     $('gh-issues').innerHTML = cfg.issues.map(i =>
@@ -489,7 +503,7 @@
     $('gh-phone-label').textContent = v === 'Text' ? 'Number to text' : 'Number to call';
   }
 
-  // address gate: nothing below shows until we know where they live
+  // address check: last step, optional, runs on its own or right before sending
   const HOME_DISTRICT = 62;
   let where = null;
 
@@ -532,7 +546,7 @@
     return `Your representative is ${cur} until ${esc(info.nextStarts)}. Then your representative will be ${next}. `;
   }
 
-  function openGate(info, status) {
+  function showDistrict(info, status) {
     info = info || {};
     const district = info.district ? Number(info.district) : null;
     const a = splitAddress(val('gh-addr'));
@@ -547,22 +561,25 @@
       box.className = 'gh-dist out';
       box.innerHTML = `You're not in my district. You're in House District ${district}. ` + repLine(info) +
         `Here's how you can find their contact info: <a href="https://house.utleg.gov/house-members/" target="_blank" rel="noopener">house.utleg.gov/house-members</a>.`;
-    } else {
+    } else if (status === 'unavailable') {
       box.className = 'gh-dist out';
-      box.textContent = "I couldn't confirm your district, but you can keep going. I'll look it up on my end.";
+      box.textContent = "I couldn't confirm your district, but you can still send this. I'll look it up on my end.";
+    } else {
+      box.className = 'gh-dist';
     }
-    $('gh-gated').style.display = '';
   }
 
-  $('gh-where').addEventListener('submit', async e => {
-    e.preventDefault();
+  // Returns false only when the typed address is too incomplete to send.
+  async function checkDistrict(sending) {
     $('gh-where-msg').className = 'gh-msg';
-    $('gh-dist').className = 'gh-dist';
-    $('gh-gated').style.display = 'none';
-    const a = splitAddress(val('gh-addr'));
-    if (!a.street) return whereOops('Add your home address to keep going.', ['gh-addr']);
-    if (!a.zip && !a.city) return whereOops('Add your city or ZIP, like "123 N 500 W, Provo 84601".', ['gh-addr']);
-
+    const raw = val('gh-addr');
+    if (!raw) { where = null; $('gh-dist').className = 'gh-dist'; return true; }
+    if (where && where.address === raw) return true;
+    const a = splitAddress(raw);
+    if (!a.zip && !a.city) {
+      whereOops('Add your city or ZIP, like "123 N 500 W, Provo 84601".', ['gh-addr']);
+      return false;
+    }
     $('gh-check').disabled = true;
     $('gh-check').textContent = 'Checking…';
     try {
@@ -572,22 +589,37 @@
         body: JSON.stringify({ action: 'district', street: a.street, zip: a.zip, city: a.city })
       });
       const out = await res.json();
-      if (out.status === 'found') openGate(out, 'found');
+      if (out.status === 'found') showDistrict(out, 'found');
       else if (out.status === 'not_found' || out.status === 'ambiguous') {
-        whereOops("I couldn't find that address. Double-check it, including N/S/E/W and your ZIP.", ['gh-addr']);
-        $('gh-where-msg').insertAdjacentHTML('beforeend', ' <button type="button" class="gh-skip" id="gh-skip">Keep going anyway</button>');
-        $('gh-skip').addEventListener('click', () => { $('gh-where-msg').className = 'gh-msg'; openGate(null, out.status); });
-      } else openGate(null, 'unavailable');
+        showDistrict(null, out.status);
+        if (!sending) whereOops("I couldn't find that address. Double-check it, including N/S/E/W and your ZIP. You can still send this.", ['gh-addr']);
+      } else showDistrict(null, 'unavailable');
     } catch (err) {
-      openGate(null, 'unavailable');
+      showDistrict(null, 'unavailable');
     }
     $('gh-check').disabled = false;
     $('gh-check').textContent = 'Check my district';
+    return true;
+  }
+
+  $('gh-check').addEventListener('click', () => checkDistrict(false));
+
+  $('gh-addr').addEventListener('input', () => {
+    where = null;
+    $('gh-dist').className = 'gh-dist';
+    $('gh-where-msg').className = 'gh-msg';
+  });
+
+  $('gh-addr').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); checkDistrict(false); }
   });
 
   $('gh-again').addEventListener('click', () => {
     $('gh-form').reset();
     picked.clear();
+    where = null;
+    $('gh-dist').className = 'gh-dist';
+    $('gh-where-msg').className = 'gh-msg';
     setMode(mode);
     setContact('');
     $('gh-send').disabled = false;
@@ -623,6 +655,14 @@
     if (isBill && val('gh-billemail') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('gh-billemail'))) return oops('That email looks off.', ['gh-billemail']);
     if (byPhone && val('gh-phone') && val('gh-phone').replace(/\D/g, '').length < 10) return oops('Phone needs 10 digits.', ['gh-phone']);
 
+    $('gh-send').disabled = true;
+    $('gh-send').textContent = 'Sending…';
+    if (!(await checkDistrict(true))) {
+      $('gh-send').disabled = false;
+      $('gh-send').textContent = 'Send it';
+      return oops('Fix your address above, or clear it to send without one.', ['gh-addr']);
+    }
+
     const data = {
       type: mode,
       email: isBill ? val('gh-billemail') : (byEmail ? val('gh-email') : ''),
@@ -650,9 +690,6 @@
       website: val('gh-website')
     };
 
-    $('gh-send').disabled = true;
-    $('gh-send').textContent = 'Sending…';
-
     try {
       const res = await fetch(ENDPOINT, {
         method: 'POST',
@@ -668,6 +705,8 @@
         : reach
         ? "Keep it handy in case you need to follow up. I'll reach out soon."
         : 'Thanks for telling me. Keep this number handy if you ever want to follow up.';
+      $('gh-done-dist').className = $('gh-dist').className;
+      $('gh-done-dist').innerHTML = $('gh-dist').innerHTML;
       $('gh-form').style.display = 'none';
       $('gh-done').style.display = 'block';
       $('gh-done').scrollIntoView({behavior: 'smooth', block: 'center'});
