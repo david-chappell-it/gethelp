@@ -289,7 +289,7 @@
   <h2 class="gh-step gh-need"><span>1</span>What do you need?</h2>
   <div class="gh-pills" id="gh-type">
     <button type="button" class="gh-pill" data-v="help">Help with a problem</button>
-    <button type="button" class="gh-pill" data-v="bill">A bill idea</button>
+    <button type="button" class="gh-pill" data-v="bill">Tell me your bill ideas</button>
     <button type="button" class="gh-pill" data-v="meet">Meet with me</button>
     <button type="button" class="gh-pill" data-v="other">Something else</button>
   </div>
@@ -410,17 +410,12 @@
     {id:'other', icon:'💬', label:'Other', sub:'Licensing, utilities, anything else'}
   ];
 
+  // ids match BILL_LABELS in the Apps Script
   const BILL_TOPICS = [
-    {id:'education', icon:'📚', label:'Education', sub:'K-12, higher ed, child care'},
-    {id:'health', icon:'🏥', label:'Health', sub:'Care, coverage, mental health'},
-    {id:'housing', icon:'🏠', label:'Housing', sub:'Cost, renters, zoning'},
-    {id:'taxes', icon:'💸', label:'Taxes & Budget', sub:'How the state raises and spends'},
-    {id:'transport', icon:'🚗', label:'Transportation', sub:'Roads, transit, vehicles'},
-    {id:'environment', icon:'🏔️', label:'Environment', sub:'Air, water, public lands'},
-    {id:'safety', icon:'⚖️', label:'Justice & Safety', sub:'Courts, policing, consumer rights'},
-    {id:'government', icon:'🏛️', label:'Government', sub:'Elections, transparency, ethics'},
-    {id:'economy', icon:'💼', label:'Jobs & Economy', sub:'Workers, wages, small business'},
-    {id:'other', icon:'💬', label:'Other', sub:'Anything else'}
+    {id:'housing', icon:'🏠', label:'Cost of Living', sub:'Housing, wages, taxes'},
+    {id:'health', icon:'🏥', label:'Health & Families', sub:'Health care, schools, child care'},
+    {id:'environment', icon:'🏔️', label:'Environment & Transit', sub:'Air, water, lands, roads, UTA'},
+    {id:'government', icon:'🏛️', label:'Government & Justice', sub:'Elections, courts, ethics, rights'}
   ];
 
   const MODES = {
@@ -757,6 +752,8 @@
         : reach
         ? "Keep it handy in case you need to follow up. I'll reach out soon."
         : 'Thanks for telling me. Keep this number handy if you ever want to follow up.';
+      $('gh-send').disabled = false;
+      $('gh-send').textContent = 'Send it';
       $('gh-done-dist').className = $('gh-dist').className;
       $('gh-done-dist').innerHTML = $('gh-dist').innerHTML;
       $('gh-form').style.display = 'none';
