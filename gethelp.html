@@ -251,6 +251,20 @@
   .gh-go-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 1rem; }
   .gh .gh-alt .gh-go-pair a.gh-go { margin-top: 0; }
 
+  .gh-bill { display: grid; grid-template-columns: 2fr 1fr; gap: 10px 12px; }
+  .gh select {
+    width: 100%;
+    padding: 9px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--light);
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--brown-dark);
+    outline: none;
+  }
+  .gh select:focus { border-color: var(--brown); }
+  .gh-step i.gh-opt { font-style: normal; font-size: .6em; color: var(--muted); }
   .gh-look {
     margin-top: 10px;
     padding: 8px 17px;
@@ -275,7 +289,7 @@
   .gh .gh-note { font-size: 12.5px; color: var(--muted); line-height: 1.55; margin-top: 2.5rem !important; }
 
   @media (max-width: 560px) {
-    .gh-row, .gh-row.three, .gh-go-pair { grid-template-columns: 1fr; }
+    .gh-row, .gh-row.three, .gh-go-pair, .gh-bill { grid-template-columns: 1fr; }
   }
 </style>
 
@@ -290,12 +304,13 @@
   <div class="gh-pills" id="gh-type">
     <button type="button" class="gh-pill" data-v="help">Help with a problem</button>
     <button type="button" class="gh-pill" data-v="bill">Tell me your bill ideas</button>
+    <button type="button" class="gh-pill" data-v="weigh">Weigh in on a bill</button>
     <button type="button" class="gh-pill" data-v="meet">Meet with me</button>
     <button type="button" class="gh-pill" data-v="other">Something else</button>
   </div>
 
   <div class="gh-alt" id="gh-alt-meet">
-    Meetings are for people who live in District 62. Add your address and I'll check.
+    In order to be as responsive as possible to my neighbors, I need to prioritize meetings with people who live in District 62. Add your address and I'll check.
     <div class="gh-field" style="margin-top:12px"><label for="gh-maddr">Home address</label><input type="text" id="gh-maddr" autocomplete="street-address" placeholder="e.g. 123 N 500 W, Provo 84601"></div>
     <button type="button" class="gh-look" id="gh-mcheck">Check my district</button>
     <div class="gh-msg" id="gh-mmsg" role="alert"></div>
@@ -311,12 +326,53 @@
   </div>
 
   <form class="gh-form" id="gh-form" novalidate style="display:none">
+    <div data-mode="help bill">
     <h2 class="gh-step"><span>2</span><em id="gh-step3">What's going on?</em></h2>
     <div class="gh-issues" id="gh-issues"></div>
 
     <div class="gh-field" style="margin-top:14px">
       <label for="gh-summary" id="gh-summary-label">One-line summary</label>
       <input type="text" id="gh-summary" maxlength="90" placeholder="e.g. Unemployment claim stuck for 6 weeks">
+    </div>
+    </div>
+
+    <div data-mode="weigh">
+      <h2 class="gh-step"><span>2</span>Which bill?</h2>
+      <div class="gh-bill">
+        <div class="gh-field">
+          <label for="gh-btype">Type</label>
+          <select id="gh-btype">
+            <option value="HB">HB (House Bill)</option>
+            <option value="SB">SB (Senate Bill)</option>
+            <option value="HJR">HJR (House Joint Resolution)</option>
+            <option value="SJR">SJR (Senate Joint Resolution)</option>
+            <option value="HCR">HCR (House Concurrent Resolution)</option>
+            <option value="SCR">SCR (Senate Concurrent Resolution)</option>
+            <option value="HR">HR (House Resolution)</option>
+            <option value="SR">SR (Senate Resolution)</option>
+          </select>
+        </div>
+        <div class="gh-field"><label for="gh-bnum">Number</label><input type="text" id="gh-bnum" inputmode="numeric" maxlength="4" placeholder="e.g. 101"></div>
+      </div>
+
+      <h2 class="gh-step"><span>3</span>Where do you stand?</h2>
+      <div class="gh-pills" id="gh-stance">
+        <button type="button" class="gh-pill" data-v="Strongly support">Strongly support</button>
+        <button type="button" class="gh-pill" data-v="Support">Support</button>
+        <button type="button" class="gh-pill" data-v="Conditionally support">Conditionally support</button>
+        <button type="button" class="gh-pill" data-v="Oppose">Oppose</button>
+        <button type="button" class="gh-pill" data-v="Strongly oppose">Strongly oppose</button>
+      </div>
+      <div class="gh-field" id="gh-cond-field" style="display:none;margin-top:14px">
+        <label for="gh-cond">What would get you to support it? <i>(optional)</i></label>
+        <input type="text" id="gh-cond" maxlength="300" placeholder="e.g. If it exempted small landlords">
+      </div>
+
+      <h2 class="gh-step"><span>4</span>Your thoughts <i class="gh-opt">(optional)</i></h2>
+      <div class="gh-field">
+        <textarea id="gh-thoughts" maxlength="4000" placeholder="Why you feel this way, and how it would affect you or people you know."></textarea>
+      </div>
+      <p class="gh-hint">I don't take contact info here. Your address only tells me if you're in District 62, so I can give my neighbors' views more weight.</p>
     </div>
 
     <div data-mode="help">
@@ -432,8 +488,22 @@
       summaryPlaceholder: 'e.g. Let renters see a unit\'s repair history before signing',
       issues: BILL_TOPICS,
       required: []
+    },
+    weigh: {
+      step3: '',
+      summaryLabel: 'One-line summary',
+      summaryPlaceholder: '',
+      issues: [],
+      required: []
     }
   };
+
+  let stance = '';
+  function setStance(v) {
+    stance = v;
+    $('gh-stance').querySelectorAll('.gh-pill').forEach(p => p.classList.toggle('on', p.dataset.v === v));
+    $('gh-cond-field').style.display = v === 'Conditionally support' ? '' : 'none';
+  }
 
   const $ = id => document.getElementById(id);
   const picked = new Set();
@@ -447,13 +517,13 @@
       $('gh-msg').className = 'gh-msg';
     }
     mode = m;
-    if (m === 'bill') setContact(''); // bill ideas are one-way, no follow-up
+    if (m !== 'help') setContact(''); // bill ideas and weigh-ins are one-way
     const cfg = MODES[m];
     document.querySelectorAll('.gh [data-mode]').forEach(el => {
-      el.style.display = el.dataset.mode === m ? '' : 'none';
+      el.style.display = el.dataset.mode.split(' ').includes(m) ? '' : 'none';
     });
     $('gh-step3').textContent = cfg.step3;
-    $('gh-where-num').textContent = m === 'bill' ? '3' : '4';
+    $('gh-where-num').textContent = m === 'bill' ? '3' : m === 'weigh' ? '5' : '4';
     $('gh-summary-label').textContent = cfg.summaryLabel;
     $('gh-summary').placeholder = cfg.summaryPlaceholder;
     $('gh-issues').innerHTML = cfg.issues.map(i =>
@@ -467,7 +537,7 @@
     const t = b.dataset.v;
     $('gh-type').querySelectorAll('.gh-pill').forEach(p => p.classList.toggle('on', p === b));
     ['meet', 'other'].forEach(k => { $('gh-alt-' + k).style.display = k === t ? 'block' : 'none'; });
-    const isForm = t === 'help' || t === 'bill';
+    const isForm = t === 'help' || t === 'bill' || t === 'weigh';
     if (isForm && t !== mode) $('gh-done').style.display = 'none';
     if (isForm) setMode(t);
     const doneShowing = $('gh-done').style.display === 'block';
@@ -484,6 +554,13 @@
     if (picked.has(id)) picked.delete(id);
     else picked.add(id);
     b.classList.toggle('on', picked.has(id));
+  });
+
+  $('gh-stance').addEventListener('click', e => {
+    const b = e.target.closest('.gh-pill');
+    if (!b) return;
+    setStance(b.dataset.v);
+    $('gh-stance').classList.remove('bad');
   });
 
   $('gh-contact').addEventListener('click', e => {
@@ -643,7 +720,8 @@
       $('gh-mgo').style.display = 'block';
     } else if (district) {
       box.className = 'gh-dist out';
-      box.innerHTML = `You're in House District ${district}, so I can't take meetings with you. ` + repLine(out) +
+      const rep = esc(out.current);
+      box.innerHTML = `You're in House District ${district}, so you should meet with your representative${rep ? ', ' + rep + ',' : ''} instead. ` +
         `You can reach them here: <a href="https://house.utleg.gov/house-members/" target="_blank" rel="noopener">house.utleg.gov/house-members</a>.`;
     } else if (out && (out.status === 'not_found' || out.status === 'ambiguous')) {
       say("I couldn't find that address. Double-check it, including N/S/E/W and your ZIP.");
@@ -669,6 +747,7 @@
     $('gh-where-msg').className = 'gh-msg';
     setMode(mode);
     setContact('');
+    setStance('');
     $('gh-send').disabled = false;
     $('gh-send').textContent = 'Send it';
     $('gh-msg').className = 'gh-msg';
@@ -695,6 +774,12 @@
     $('gh-msg').className = 'gh-msg';
 
     const isBill = mode === 'bill';
+    const isWeigh = mode === 'weigh';
+    if (isWeigh) {
+      $('gh-bnum').value = val('gh-bnum').replace(/\D/g, '');
+      if (!val('gh-bnum')) return oops('Add the bill number.', ['gh-bnum']);
+      if (!stance) { $('gh-stance').scrollIntoView({behavior: 'smooth', block: 'center'}); return oops('Pick where you stand on it.'); }
+    }
     const reach = contact && contact !== 'None';
     const byEmail = contact === 'Email';
     const byPhone = contact === 'Call' || contact === 'Text';
@@ -710,7 +795,20 @@
       return oops('Fix your address above, or clear it to send without one.', ['gh-addr']);
     }
 
-    const data = {
+    const data = isWeigh ? {
+      type: 'weighin',
+      billType: $('gh-btype').value,
+      billNumber: val('gh-bnum'),
+      stance,
+      condition: stance === 'Conditionally support' ? val('gh-cond') : '',
+      thoughts: val('gh-thoughts'),
+      address: where ? where.address : '',
+      street: where ? where.street : '',
+      unit: where ? where.unit : '',
+      city: where ? where.city : '',
+      zip: where ? where.zip : '',
+      website: val('gh-website')
+    } : {
       type: mode,
       email: isBill ? val('gh-billemail') : (byEmail ? val('gh-email') : ''),
       phone: byPhone ? val('gh-phone') : '',
@@ -746,8 +844,10 @@
       const out = await res.json();
       if (!out.ok) throw new Error(out.error || 'failed');
       $('gh-ticket').textContent = out.ticket;
-      $('gh-ticket-wrap').style.display = isBill ? 'none' : '';
-      $('gh-done-msg').textContent = isBill
+      $('gh-ticket-wrap').style.display = isBill || isWeigh ? 'none' : '';
+      $('gh-done-msg').textContent = isWeigh
+        ? 'Thanks for weighing in. It helps me decide how to vote.'
+        : isBill
         ? 'Thanks for sharing your idea. I read every one.'
         : reach
         ? "Keep it handy in case you need to follow up. I'll reach out soon."
