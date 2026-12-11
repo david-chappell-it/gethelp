@@ -81,7 +81,7 @@
   .gh-form .gh-row + .gh-field,
   .gh-form .gh-field + .gh-row,
   .gh-form .gh-field + .gh-field { margin-top: 10px; }
-  .gh-form .gh-row > .gh-field { margin-top: 0; }
+  .gh-form .gh-row > .gh-field, .gh-form .gh-bill > .gh-field { margin-top: 0; }
   .gh-form > [data-mode] > .gh-field:first-child { margin-top: 14px; }
 
   .gh-field label, .gh-label {
@@ -159,6 +159,12 @@
   }
   .gh-pill:hover { border-color: var(--brown); }
   .gh-pill.on { background: var(--brown); color: #f0e6cc; border-color: var(--brown); }
+  #gh-stance .gh-pill.on { color: #fff; }
+  #gh-stance .gh-pill.on[data-v="Strongly support"] { background: #2d4a0a; border-color: #2d4a0a; }
+  #gh-stance .gh-pill.on[data-v="Support"] { background: #59841b; border-color: #59841b; }
+  #gh-stance .gh-pill.on[data-v="Conditionally support"] { background: #f6e58d; border-color: #d9c35a; color: var(--brown-dark); }
+  #gh-stance .gh-pill.on[data-v="Oppose"] { background: #c0392b; border-color: #c0392b; }
+  #gh-stance .gh-pill.on[data-v="Strongly oppose"] { background: #7a1c12; border-color: #7a1c12; }
 
 
   .gh-alt { display: none; margin-top: 1.25rem; font-size: 16px; line-height: 1.65; }
@@ -251,7 +257,7 @@
   .gh-go-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 1rem; }
   .gh .gh-alt .gh-go-pair a.gh-go { margin-top: 0; }
 
-  .gh-bill { display: grid; grid-template-columns: 2fr 1fr; gap: 10px 12px; }
+  .gh-bill { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 10px 12px; }
   .gh select {
     width: 100%;
     padding: 9px 14px;
@@ -264,7 +270,7 @@
     outline: none;
   }
   .gh select:focus { border-color: var(--brown); }
-  .gh-step i.gh-opt { font-style: normal; font-size: .6em; color: var(--muted); }
+  .gh .gh-bill select, .gh .gh-bill input { height: 42px; }
   .gh-look {
     margin-top: 10px;
     padding: 8px 17px;
@@ -283,7 +289,7 @@
   .gh-dist { display: none; margin: 1rem 0 0; padding: 12px 14px; border-radius: 12px; font-size: 15px; line-height: 1.6; }
   .gh-dist.in { display: block; background: var(--green-light); color: var(--green-dark); }
   .gh-dist.out { display: block; background: var(--light); border: 1.5px solid var(--border); }
-  .gh-dist a { color: var(--brown); font-weight: 600; }
+  .gh-dist a, .gh-hint a { color: var(--brown); font-weight: 600; }
   .gh-msg .gh-skip, .gh-dist button { margin-left: 4px; border: none; background: none; color: var(--brown); font: inherit; text-decoration: underline; cursor: pointer; }
 
   .gh .gh-note { font-size: 12.5px; color: var(--muted); line-height: 1.55; margin-top: 2.5rem !important; }
@@ -340,6 +346,16 @@
       <h2 class="gh-step"><span>2</span>Which bill?</h2>
       <div class="gh-bill">
         <div class="gh-field">
+          <label for="gh-bsession">Session</label>
+          <select id="gh-bsession">
+            <option value="2027" selected>2027</option>
+            <option value="2026">2026</option>
+            <option value="2025">2025</option>
+            <option value="2024">2024</option>
+            <option value="2023">2023</option>
+          </select>
+        </div>
+        <div class="gh-field">
           <label for="gh-btype">Type</label>
           <select id="gh-btype">
             <option value="HB">HB (House Bill)</option>
@@ -354,6 +370,7 @@
         </div>
         <div class="gh-field"><label for="gh-bnum">Number</label><input type="text" id="gh-bnum" inputmode="numeric" maxlength="4" placeholder="e.g. 101"></div>
       </div>
+      <p class="gh-hint">Pick the year the bill was filed. Numbers start over each year, so HB 101 in 2027 is a different bill from HB 101 in 2026. Look them up at <a href="https://le.utah.gov" target="_blank" rel="noopener">le.utah.gov</a>.</p>
 
       <h2 class="gh-step"><span>3</span>Where do you stand?</h2>
       <div class="gh-pills" id="gh-stance">
@@ -364,11 +381,11 @@
         <button type="button" class="gh-pill" data-v="Strongly oppose">Strongly oppose</button>
       </div>
       <div class="gh-field" id="gh-cond-field" style="display:none;margin-top:14px">
-        <label for="gh-cond">What would get you to support it? <i>(optional)</i></label>
+        <label for="gh-cond">What would get you to support it?</label>
         <input type="text" id="gh-cond" maxlength="300" placeholder="e.g. If it exempted small landlords">
       </div>
 
-      <h2 class="gh-step"><span>4</span>Your thoughts <i class="gh-opt">(optional)</i></h2>
+      <h2 class="gh-step"><span>4</span>Your thoughts</h2>
       <div class="gh-field">
         <textarea id="gh-thoughts" maxlength="4000" placeholder="Why you feel this way, and how it would affect you or people you know."></textarea>
       </div>
@@ -447,7 +464,7 @@
     <button type="button" class="gh-send" id="gh-again">Send another</button>
   </div>
 
-  <p class="gh-note">What you send stays private to me and my office. <span data-mode="help">I only share it with an agency if you check the box above.</span></p>
+  <p class="gh-note">What you send stays private to me and my office.</p>
 </div>
 </div>
 
@@ -741,6 +758,7 @@
 
   $('gh-again').addEventListener('click', () => {
     $('gh-form').reset();
+    $('gh-bsession').value = '2027';
     picked.clear();
     where = null;
     $('gh-dist').className = 'gh-dist';
@@ -797,6 +815,7 @@
 
     const data = isWeigh ? {
       type: 'weighin',
+      session: $('gh-bsession').value,
       billType: $('gh-btype').value,
       billNumber: val('gh-bnum'),
       stance,
