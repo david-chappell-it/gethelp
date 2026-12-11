@@ -643,7 +643,8 @@
       $('gh-mgo').style.display = 'block';
     } else if (district) {
       box.className = 'gh-dist out';
-      box.innerHTML = `You're in House District ${district}, so I can't take meetings with you. ` + repLine(out) +
+      const rep = esc(out.current);
+      box.innerHTML = `You're in House District ${district}, so you should meet with your representative${rep ? ', ' + rep + ',' : ''} instead. ` +
         `You can reach them here: <a href="https://house.utleg.gov/house-members/" target="_blank" rel="noopener">house.utleg.gov/house-members</a>.`;
     } else if (out && (out.status === 'not_found' || out.status === 'ambiguous')) {
       say("I couldn't find that address. Double-check it, including N/S/E/W and your ZIP.");
