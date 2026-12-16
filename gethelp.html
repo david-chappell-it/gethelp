@@ -581,6 +581,12 @@
 
   setMode('help');
 
+  // Open a section straight away: data-type on the mount, ?type=bill, or #bill
+  const mount = document.getElementById('gethelp-mount');
+  const want = (mount && mount.dataset.type) || new URLSearchParams(location.search).get('type') || location.hash.slice(1);
+  const pill = want && $('gh-type').querySelector(`.gh-pill[data-v="${want === 'ideas' ? 'bill' : want}"]`);
+  if (pill) pill.click();
+
   $('gh-issues').addEventListener('click', e => {
     const b = e.target.closest('.gh-issue');
     if (!b) return;
