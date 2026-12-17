@@ -145,6 +145,19 @@
   .gh-issue small { display: block; font-size: 11px; opacity: .75; margin-top: 1px; line-height: 1.25; }
 
   .gh-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .gh-about {
+    display: none; position: relative;
+    margin-top: 10px; padding: 12px 40px 12px 14px;
+    background: var(--light); border-left: 4px solid var(--green); border-radius: 6px;
+    font-size: 15px; line-height: 1.5;
+  }
+  .gh-about.show { display: block; }
+  .gh-about-x {
+    position: absolute; top: 6px; right: 8px;
+    background: none; border: 0; cursor: pointer;
+    font-size: 20px; line-height: 1; color: var(--muted);
+  }
+  .gh-about-x:hover { color: var(--brown-dark); }
   .gh-pill {
     padding: 8px 17px;
     border-radius: 20px;
@@ -322,6 +335,10 @@
     <button type="button" class="gh-pill" data-v="help">Help with a problem</button>
     <button type="button" class="gh-pill" data-v="meet">Meet with me</button>
     <button type="button" class="gh-pill" data-v="other">Something else</button>
+  </div>
+  <div class="gh-about" id="gh-about" role="note">
+    <button type="button" class="gh-about-x" id="gh-about-x" aria-label="Close">&times;</button>
+    <p id="gh-about-text"></p>
   </div>
 
   <div class="gh-alt" id="gh-alt-meet">
@@ -578,6 +595,21 @@
     $('gh-form').style.display = isForm && !doneShowing ? '' : 'none';
     if (!isForm) $('gh-done').style.display = 'none';
   });
+
+  // What each option is for. Shows when someone picks it.
+  const ABOUT = {
+    bill: "Your idea goes on my list. When I have room to take on more bills, that list is where I start.",
+    weigh: "This helps me count how many people are for or against a bill I have to consider, and why. The why matters most. I may share your story on the House floor or in committee, but I'll take out anything that could identify you.",
+    help: "This asks my team for one-on-one help. Use it when you're stuck with a state agency or local government and need help getting through it."
+  };
+  $('gh-type').addEventListener('click', e => {
+    const b = e.target.closest('.gh-pill');
+    if (!b) return;
+    const text = ABOUT[b.dataset.v];
+    $('gh-about-text').textContent = text || '';
+    $('gh-about').classList.toggle('show', !!text);
+  });
+  $('gh-about-x').addEventListener('click', () => $('gh-about').classList.remove('show'));
 
   setMode('help');
 
