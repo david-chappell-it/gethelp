@@ -10,4 +10,4 @@ Edit `gethelp.html` and commit. GitHub Pages republishes it and the Squarespace 
 
 ## !billidea (Discord)
 
-`worker/index.js` is a Cloudflare Worker (settings in `wrangler.toml`). Typing `!billidea` or `!billidea Better title` in a #constituent-tickets thread copies the ticket to the Bill Ideas sheet, posts it in #bill-ideas, tags the ticket Complete and archives it. The sheet work happens in Apps Script (`{action: 'billidea'}`). It needs two Worker secrets: `DISCORD_BOT_TOKEN` and `CMD_SECRET`.
+`worker/index.js` is a Cloudflare Worker (settings in `wrangler.toml`). Typing `!billidea` or `!billidea Better title` in a #constituent-tickets thread copies the ticket to the Bill Ideas sheet, sends the usual bill idea email, tags the ticket Complete and archives it. The sheet work happens in Apps Script (`{action: 'billidea'}`). It needs two Worker secrets: `DISCORD_BOT_TOKEN` and `CMD_SECRET`.
