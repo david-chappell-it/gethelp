@@ -2,7 +2,7 @@
 //
 // Type "!billidea" (or "!billidea Better title") in a ticket thread. Within a minute:
 //   - Apps Script copies the ticket into the Bill Ideas sheet and marks it moved
-//   - the idea gets a post in #bill-ideas (no contact info, that stays in the sheet)
+//   - the usual [Bill Idea] email goes out, same as a bill idea from the website
 //   - the ticket gets a reply, its Open/Pending tag becomes Complete, and it's archived
 //
 // Runs on Cloudflare because Discord blocks bot calls from Apps Script.
@@ -15,13 +15,11 @@
 
 const GUILD_ID = '1568745412142039202';
 const TICKET_FORUM = '1568848883520507914';
-const BILL_IDEAS_NAME = 'bill-ideas'; // forum the idea gets posted in
 const STATUS = {
   open: '1574600862028931182',
   pending: '1574600935588499536',
   complete: '1574600977544118484'
 };
-const COLOR = 0x59841b;
 const API = 'https://discord.com/api/v10';
 const COMMAND = /^[!/]billidea\b\s*(.*)$/is;
 
@@ -88,31 +86,7 @@ async function moveToBillIdea(env, thread, title, who) {
     return say(env, thread.id, "The sheet didn't answer like it should. Deploy the newest Apps Script version, then try again.");
   }
 
-  const channels = (await discord(env, 'GET', `/guilds/${GUILD_ID}/channels`)) || [];
-  const forum = channels.find(c => c.type === 15 && c.name === BILL_IDEAS_NAME);
-  let post = null;
-  if (forum) {
-    post = await discord(env, 'POST', `/channels/${forum.id}/threads`, {
-      name: `${res.billId} · ${res.idea}`.slice(0, 100),
-      message: {
-        allowed_mentions: {parse: []},
-        embeds: [{
-          title: res.idea.slice(0, 256),
-          description: (res.details || 'None given').slice(0, 4000),
-          color: COLOR,
-          fields: [
-            {name: 'From', value: `${ticketId} (<#${thread.id}>)`, inline: true},
-            {name: 'District', value: res.district || 'Unknown', inline: true},
-            {name: 'Topics', value: res.topics || 'None', inline: true}
-          ],
-          footer: {text: 'Contact info is in the Bill Ideas sheet'}
-        }]
-      }
-    });
-  }
-
-  await say(env, thread.id, `Moved to Bill Ideas as **${res.billId}**` +
-    (post?.id ? `: <#${post.id}>` : '') + '. Closing this ticket.');
+  await say(env, thread.id, `Moved to Bill Ideas as **${res.billId}**. Closing this ticket.`);
 
   const tags = (thread.applied_tags || [])
     .filter(x => x !== STATUS.open && x !== STATUS.pending && x !== STATUS.complete)
