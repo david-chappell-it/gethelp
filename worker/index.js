@@ -83,6 +83,10 @@ async function moveToBillIdea(env, thread, title, who) {
   }
   if (res.already) return; // another run got it first
   if (!res.ok) return say(env, thread.id, res.error || 'Something went wrong.');
+  if (!res.billId) {
+    // an older Apps Script version treats this as a new help ticket
+    return say(env, thread.id, "The sheet didn't answer like it should. Deploy the newest Apps Script version, then try again.");
+  }
 
   const channels = (await discord(env, 'GET', `/guilds/${GUILD_ID}/channels`)) || [];
   const forum = channels.find(c => c.type === 15 && c.name === BILL_IDEAS_NAME);
