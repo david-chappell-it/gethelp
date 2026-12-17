@@ -1,0 +1,9 @@
+name = "gethelp"
+main = "worker/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxzOfcYK_dvjrSphJiinHaRZdBfNVB8OqwIZEauPKOn8eiJQjumYSPSXMQjQvgt2VZJ2Q/exec"
+
+[triggers]
+crons = ["* * * * *"]

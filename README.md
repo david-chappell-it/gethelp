@@ -7,3 +7,7 @@ Edit `gethelp.html` and commit. GitHub Pages republishes it and the Squarespace 
 `squarespace-loader.html` is what sits in the Squarespace code block. You shouldn't need to touch it again.
 
 `ideas-loader.html` is the same loader with `data-type="bill"`, for the /ideas page. It opens the bill idea section on load. Links also work: `/contact#bill` (or `#help`, `#weigh`, `#meet`, `#other`).
+
+## !billidea (Discord)
+
+`worker/index.js` is a Cloudflare Worker (settings in `wrangler.toml`). Typing `!billidea` or `!billidea Better title` in a #constituent-tickets thread copies the ticket to the Bill Ideas sheet, posts it in #bill-ideas, tags the ticket Complete and archives it. The sheet work happens in Apps Script (`{action: 'billidea'}`). It needs two Worker secrets: `DISCORD_BOT_TOKEN` and `CMD_SECRET`.
