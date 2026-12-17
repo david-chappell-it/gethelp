@@ -146,18 +146,17 @@
 
   .gh-pills { display: flex; gap: 8px; flex-wrap: wrap; }
   .gh-about {
-    display: none; position: relative;
-    margin-top: 10px; padding: 12px 40px 12px 14px;
-    background: var(--light); border-left: 4px solid var(--green); border-radius: 6px;
+    display: none; gap: 10px; align-items: flex-start;
+    margin-top: 10px; padding: 12px 14px;
+    background: #fff8d6; border: 2px solid #e8c400; border-radius: 12px;
     font-size: 15px; line-height: 1.5;
   }
-  .gh-about.show { display: block; }
-  .gh-about-x {
-    position: absolute; top: 6px; right: 8px;
-    background: none; border: 0; cursor: pointer;
-    font-size: 20px; line-height: 1; color: var(--muted);
+  .gh-about.show { display: flex; }
+  .gh-about-i {
+    flex: none; width: 22px; height: 22px; margin-top: 1px;
+    border-radius: 50%; background: #e8c400; color: #4a3a00;
+    font: 700 14px/22px Georgia, serif; text-align: center;
   }
-  .gh-about-x:hover { color: var(--brown-dark); }
   .gh-pill {
     padding: 8px 17px;
     border-radius: 20px;
@@ -337,7 +336,7 @@
     <button type="button" class="gh-pill" data-v="other">Something else</button>
   </div>
   <div class="gh-about" id="gh-about" role="note">
-    <button type="button" class="gh-about-x" id="gh-about-x" aria-label="Close">&times;</button>
+    <span class="gh-about-i" aria-hidden="true">i</span>
     <p id="gh-about-text"></p>
   </div>
 
@@ -509,10 +508,14 @@
 
   // ids match BILL_LABELS in the Apps Script
   const BILL_TOPICS = [
-    {id:'housing', icon:'🏠', label:'Cost of Living', sub:'Housing, wages, taxes'},
-    {id:'health', icon:'🏥', label:'Health & Families', sub:'Health care, schools, child care'},
-    {id:'environment', icon:'🏔️', label:'Environment & Transit', sub:'Air, water, lands, roads, UTA'},
-    {id:'government', icon:'🏛️', label:'Government & Justice', sub:'Elections, courts, ethics, rights'}
+    {id:'housing', icon:'🏠', label:'Cost of Living', sub:'Housing, prices, utilities'},
+    {id:'health', icon:'🏥', label:'Health & Families', sub:'Health care, child care, seniors'},
+    {id:'environment', icon:'🏔️', label:'Environment', sub:'Air, water, public lands'},
+    {id:'government', icon:'🏛️', label:'Government & Justice', sub:'Elections, courts, ethics, rights'},
+    {id:'education', icon:'🎓', label:'Education', sub:'K-12, colleges, teachers'},
+    {id:'economy', icon:'💼', label:'Jobs & Economy', sub:'Wages, workers, small business'},
+    {id:'taxes', icon:'💰', label:'Taxes & Budget', sub:'State taxes and spending'},
+    {id:'transport', icon:'🚌', label:'Transportation', sub:'Roads, UTA, biking, walking'}
   ];
 
   const MODES = {
@@ -598,8 +601,8 @@
 
   // What each option is for. Shows when someone picks it.
   const ABOUT = {
-    bill: "Your idea goes on my list. When I have room to take on more bills, that list is where I start.",
-    weigh: "This helps me count how many people are for or against a bill I have to consider, and why. The why matters most. I may share your story on the House floor or in committee, but I'll take out anything that could identify you.",
+    bill: "Your idea goes on my list. When I am able to propose more bills, that list is where I look first. I prioritize ideas that a lot of people have proposed.",
+    weigh: "Help me decide my votes by registering your support or opposition. Please also include your thoughts, stories, and experiences so I can elevate them on the floor. (I'll always remove any identifying information.)",
     help: "This asks my team for one-on-one help. Use it when you're stuck with a state agency or local government and need help getting through it."
   };
   $('gh-type').addEventListener('click', e => {
@@ -609,7 +612,6 @@
     $('gh-about-text').textContent = text || '';
     $('gh-about').classList.toggle('show', !!text);
   });
-  $('gh-about-x').addEventListener('click', () => $('gh-about').classList.remove('show'));
 
   setMode('help');
 
