@@ -10,7 +10,7 @@
   }
 
   .gh {
-    --bg: #dcd2ab;
+    --bg: #f4f0e1;
     --card: #ebe5cc;
     --border: #c4b88a;
     --brown: #7e4f14;
@@ -86,24 +86,20 @@
 
   .gh-field label, .gh-label {
     display: block;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .08em;
     margin-bottom: 5px;
   }
   .gh-field label i, .gh-label i {
     font-style: normal;
     font-weight: 500;
-    text-transform: none;
-    letter-spacing: 0;
     color: var(--muted);
   }
 
   .gh input[type=text], .gh input[type=email], .gh input[type=tel], .gh textarea {
     width: 100%;
     padding: 9px 14px;
-    border-radius: 12px;
+    border-radius: 5px;
     border: 1.5px solid var(--border);
     background: var(--light);
     font-family: inherit;
@@ -118,37 +114,32 @@
 
   .gh-hint { font-size: 13.5px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
 
-  .gh-issues {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 8px;
-  }
+  .gh-tags { margin-top: 12px; }
+  .gh-issues { display: flex; flex-wrap: wrap; gap: 8px; }
   .gh-issue {
-    padding: 10px 12px;
-    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px 6px 10px;
+    border-radius: 5px;
     border: 2px solid var(--border);
-    background: rgba(242, 239, 226, .95);
+    background: var(--light);
     cursor: pointer;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 500;
     color: var(--brown);
-    text-align: left;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    transition: all .15s;
+    transition: border-color .15s, background .15s;
   }
-  .gh-issue:hover { border-color: var(--brown); transform: translateY(-1px); box-shadow: 0 2px 12px rgba(126, 79, 20, .16); }
+  .gh-issue:hover { border-color: var(--brown); }
   .gh-issue.on { background: var(--brown); color: #f0e6cc; border-color: var(--brown); }
-  .gh-issue b { font-size: 18px; font-weight: 400; flex-shrink: 0; }
-  .gh-issue small { display: block; font-size: 11px; opacity: .75; margin-top: 1px; line-height: 1.25; }
+  .gh-issue svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
   .gh-pills { display: flex; gap: 8px; flex-wrap: wrap; }
   .gh-about {
     display: none; gap: 10px; align-items: flex-start;
     margin-top: 10px; padding: 12px 14px;
-    background: #fff1db; border: 2px solid var(--amber); border-radius: 12px;
+    background: #fff1db; border: 2px solid var(--amber); border-radius: 5px;
     font-size: 15px; line-height: 1.5;
   }
   .gh-about.show { display: flex; }
@@ -159,7 +150,7 @@
   }
   .gh-pill {
     padding: 8px 17px;
-    border-radius: 20px;
+    border-radius: 5px;
     border: 2px solid var(--border);
     background: var(--light);
     cursor: pointer;
@@ -184,7 +175,7 @@
     display: block;
     margin-top: 1rem;
     padding: 13px;
-    border-radius: 12px;
+    border-radius: 5px;
     background: var(--green);
     color: var(--amber);
     font-size: 16px;
@@ -200,6 +191,8 @@
   .gh .gh-alt a.gh-go:hover,
   .gh .gh-alt a.gh-go:focus { color: var(--amber) !important; text-decoration: none !important; }
   .gh .gh-alt a.gh-go:hover { background: var(--green-dark) !important; }
+  .gh .gh-alt a.gh-go.quiet { background: transparent !important; box-shadow: inset 0 0 0 2px var(--green); color: var(--green-dark) !important; }
+  .gh .gh-alt a.gh-go.quiet:hover { background: var(--green-light) !important; }
 
   .gh-check {
     display: grid;
@@ -215,7 +208,7 @@
   .gh-box {
     width: 22px;
     height: 22px;
-    border-radius: 6px;
+    border-radius: 4px;
     border: 2px solid var(--border);
     background: var(--light);
     display: grid;
@@ -234,7 +227,7 @@
     width: 100%;
     padding: 13px;
     border: none;
-    border-radius: 12px;
+    border-radius: 5px;
     background: var(--green);
     color: var(--amber);
     font-family: inherit;
@@ -259,7 +252,7 @@
     display: inline-block;
     margin: .6rem 0;
     padding: 4px 14px;
-    border-radius: 18px;
+    border-radius: 5px;
     background: var(--brown);
     color: #f0e6cc;
     font-family: inherit;
@@ -274,7 +267,7 @@
   .gh select {
     width: 100%;
     padding: 9px 14px;
-    border-radius: 12px;
+    border-radius: 5px;
     border: 1.5px solid var(--border);
     background: var(--light);
     font-family: inherit;
@@ -296,7 +289,7 @@
   .gh-look {
     margin-top: 10px;
     padding: 8px 17px;
-    border-radius: 20px;
+    border-radius: 5px;
     border: 2px solid var(--green);
     background: var(--light);
     color: var(--green-dark);
@@ -308,12 +301,29 @@
   }
   .gh-look:hover { background: var(--green-light); }
   .gh-look:disabled { opacity: .6; cursor: wait; }
-  .gh-dist { display: none; margin: 1rem 0 0; padding: 12px 14px; border-radius: 12px; font-size: 15px; line-height: 1.6; }
+  .gh-dist { display: none; margin: 1rem 0 0; padding: 12px 14px; border-radius: 5px; font-size: 15px; line-height: 1.6; }
   .gh-dist.in { display: block; background: var(--green-light); color: var(--green-dark); }
   .gh-dist.out { display: block; background: var(--light); border: 1.5px solid var(--border); }
   .gh-dist a, .gh-hint a { color: var(--brown); font-weight: 600; }
   .gh-msg .gh-skip, .gh-dist button { margin-left: 4px; border: none; background: none; color: var(--brown); font: inherit; text-decoration: underline; cursor: pointer; }
 
+
+  /* the page is as pale as the old field fill, so fields and buttons are white */
+  .gh input[type=text], .gh input[type=email], .gh input[type=tel], .gh textarea, .gh select,
+  .gh .gh-issue:not(.on), .gh .gh-pill:not(.on), .gh .gh-box { background-color: #fff; }
+  .gh .gh-look:not(:hover) { background-color: #fff; }
+  .gh .gh-check input:checked + .gh-box { background-color: var(--green); }
+
+  /* photos across the top, title over them, same as the bill board */
+  .gh .gh-hero { position: relative; aspect-ratio: 16 / 9; max-height: 260px; width: 100%; border-radius: 6px; overflow: hidden; background: #4a2e07; margin-bottom: 1.75rem; }
+  .gh .gh-hero img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; opacity: 0; transition: opacity 1.2s; animation: gh-drift 16s ease-in-out infinite alternate; }
+  .gh .gh-hero img.is-on { opacity: 1; }
+  .gh .gh-hero img:nth-of-type(even) { animation-name: gh-drift-back; }
+  .gh .gh-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 45%, rgba(30, 18, 2, .8)); }
+  .gh .gh-hero .gh-title { position: absolute; z-index: 1; left: 18px; right: 18px; bottom: 20px; margin: 0; color: #f2efe2; text-shadow: 0 2px 8px rgba(0, 0, 0, .5); }
+  @keyframes gh-drift { from { transform: scale(1.04) translate(-1%, -1%); } to { transform: scale(1.12) translate(2%, 1%); } }
+  @keyframes gh-drift-back { from { transform: scale(1.12) translate(-2%, 1%); } to { transform: scale(1.04) translate(1%, -1%); } }
+  @media (prefers-reduced-motion: reduce) { .gh .gh-hero img { animation: none; } }
 
   @media (max-width: 560px) {
     .gh-row, .gh-row.three, .gh-go-pair, .gh-bill { grid-template-columns: 1fr; }
@@ -322,7 +332,10 @@
 
 <div class="gh">
 <div class="gh-page">
-  <h1 class="gh-title">How can I help?</h1>
+  <header class="gh-hero">
+    <div id="gh-slides" aria-hidden="true"></div>
+    <h1 class="gh-title">How can I help?</h1>
+  </header>
   <div class="gh-lede">
     Want to weigh in on a bill, stuck with a state agency, got an idea for a bill, or want to sit down and talk? Add your address at the end so I know who represents you. I read every message.
   </div>
@@ -352,18 +365,20 @@
     Email or text me and I'll get your message to the right person.
     <div class="gh-go-pair">
       <a class="gh-go" href="mailto:info@davidforutah.com">Email info@davidforutah.com</a>
-      <a class="gh-go" href="sms:8019602217">Text 801-960-2217</a>
+      <a class="gh-go quiet" href="sms:8019602217">Text 801-960-2217</a>
     </div>
   </div>
 
   <form class="gh-form" id="gh-form" novalidate style="display:none">
     <div data-mode="help bill">
     <h2 class="gh-step"><span>2</span><em id="gh-step3">What's going on?</em></h2>
-    <div class="gh-issues" id="gh-issues"></div>
-
-    <div class="gh-field" style="margin-top:14px">
+    <div class="gh-field">
       <label for="gh-summary" id="gh-summary-label">One-line summary</label>
       <input type="text" id="gh-summary" maxlength="90" placeholder="e.g. Unemployment claim stuck for 6 weeks">
+    </div>
+    <div class="gh-tags" role="group" aria-labelledby="gh-tags-label">
+      <span class="gh-label" id="gh-tags-label">Tags for your ticket <i>(fills in as you type, tap to change)</i></span>
+      <div class="gh-issues" id="gh-issues"></div>
     </div>
     </div>
 
@@ -395,7 +410,7 @@
         </div>
         <div class="gh-field"><label for="gh-bnum">Number</label><input type="text" id="gh-bnum" inputmode="numeric" maxlength="4" placeholder="e.g. 101"></div>
       </div>
-      <p class="gh-hint">Pick the year the bill was filed. Numbers start over each year. Look up bills at <a href="https://le.utah.gov" target="_blank" rel="noopener">le.utah.gov</a>.</p>
+      <p class="gh-hint">Bill numbers start over each year. Look them up at <a href="https://le.utah.gov" target="_blank" rel="noopener">le.utah.gov</a>.</p>
 
       <h2 class="gh-step"><span>3</span>Where do you stand?</h2>
       <div class="gh-pills" id="gh-stance">
@@ -477,12 +492,12 @@
       <label for="gh-website">Leave this empty</label><input type="text" id="gh-website" tabindex="-1" autocomplete="off">
     </div>
 
-    <button type="submit" class="gh-send" id="gh-send">Send it</button>
+    <button type="submit" class="gh-send" id="gh-send">Send request</button>
     <div class="gh-msg" id="gh-msg" role="alert"></div>
   </form>
 
   <div class="gh-done" id="gh-done">
-    <h2>Got it.</h2>
+    <h2>Sent</h2>
     <p><span id="gh-ticket-wrap">Your ticket number is<br><code id="gh-ticket"></code><br></span><span id="gh-done-msg">Keep it handy in case you need to follow up. I'll reach out soon.</span></p>
     <div class="gh-dist" id="gh-done-dist"></div>
     <button type="button" class="gh-send" id="gh-again">Send another</button>
@@ -495,28 +510,101 @@
 (function () {
   const ENDPOINT = 'https://script.google.com/macros/s/AKfycbxzOfcYK_dvjrSphJiinHaRZdBfNVB8OqwIZEauPKOn8eiJQjumYSPSXMQjQvgt2VZJ2Q/exec';
 
+  // line drawings on a 24px grid, keyed by topic id
+  const ICONS = {
+    benefits: '<path d="M3 9h18l-2 11H5z"/><path d="M8 9l3-5M16 9l-3-5"/>',
+    health: '<path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5z"/>',
+    housing: '<path d="M3 11l9-7 9 7M6 9v11h12V9M10 20v-5h4v5"/>',
+    taxes: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',
+    transport: '<rect x="5" y="4" width="14" height="13" rx="2"/><path d="M5 11h14M8 17v3M16 17v3M8.5 14h.01M15.5 14h.01"/>',
+    education: '<path d="M2 9l10-5 10 5-10 5zM6 11.5V16c3 3 9 3 12 0v-4.5"/>',
+    local: '<path d="M5 21V4h10v17M15 10h4v11M3 21h18M8.5 8h3M8.5 12h3M8.5 16h3"/>',
+    environment: '<path d="M3 19l6-12 4 7 2-3 6 8z"/>',
+    government: '<path d="M3 9l9-5 9 5zM6 12v6M10 12v6M14 12v6M18 12v6M3 21h18"/>',
+    economy: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/>',
+    other: '<path d="M6 12h.01M12 12h.01M18 12h.01"/>'
+  };
+
   const ISSUES = [
-    {id:'benefits', icon:'🛒', label:'Benefits', sub:'Unemployment, SNAP, child care'},
-    {id:'health', icon:'🏥', label:'Health', sub:'Medicaid, CHIP'},
-    {id:'housing', icon:'🏠', label:'Housing', sub:'Landlords, repairs, evictions'},
-    {id:'taxes', icon:'💸', label:'Taxes', sub:'Refunds, notices, property tax'},
-    {id:'transport', icon:'🚗', label:'Transportation', sub:'Licenses, vehicles, roads, UTA'},
-    {id:'schools', icon:'📚', label:'Education', sub:'K-12, college, trade school'},
-    {id:'local', icon:'🏛️', label:'Local Government', sub:'City or county issues'},
-    {id:'other', icon:'💬', label:'Other', sub:'Licensing, utilities, anything else'}
+    {id:'benefits', label:'Benefits', sub:'Unemployment, SNAP, child care'},
+    {id:'health', label:'Health', sub:'Medicaid, CHIP'},
+    {id:'housing', label:'Housing', sub:'Landlords, repairs, evictions'},
+    {id:'taxes', label:'Taxes', sub:'Refunds, notices, property tax'},
+    {id:'transport', label:'Transportation', sub:'Licenses, vehicles, roads, UTA'},
+    {id:'schools', icon:'education', label:'Education', sub:'K-12, college, trade school'},
+    {id:'local', label:'Local Government', sub:'City or county issues'},
+    {id:'other', label:'Other', sub:'Licensing, utilities, anything else'}
   ];
 
   // ids match BILL_LABELS in the Apps Script
   const BILL_TOPICS = [
-    {id:'housing', icon:'🏠', label:'Cost of Living', sub:'Housing, prices, utilities'},
-    {id:'health', icon:'🏥', label:'Health & Families', sub:'Health care, child care, seniors'},
-    {id:'environment', icon:'🏔️', label:'Environment', sub:'Air, water, public lands'},
-    {id:'government', icon:'🏛️', label:'Government & Justice', sub:'Elections, courts, ethics, rights'},
-    {id:'education', icon:'🎓', label:'Education', sub:'K-12, colleges, teachers'},
-    {id:'economy', icon:'💼', label:'Jobs & Economy', sub:'Wages, workers, small business'},
-    {id:'taxes', icon:'💰', label:'Taxes & Budget', sub:'State taxes and spending'},
-    {id:'transport', icon:'🚌', label:'Transportation', sub:'Roads, UTA, biking, walking'}
+    {id:'housing', label:'Cost of Living', sub:'Housing, prices, utilities'},
+    {id:'health', label:'Health & Families', sub:'Health care, child care, seniors'},
+    {id:'environment', label:'Environment', sub:'Air, water, public lands'},
+    {id:'government', label:'Government & Justice', sub:'Elections, courts, ethics, rights'},
+    {id:'education', label:'Education', sub:'K-12, colleges, teachers'},
+    {id:'economy', label:'Jobs & Economy', sub:'Wages, workers, small business'},
+    {id:'taxes', label:'Taxes & Budget', sub:'State taxes and spending'},
+    {id:'transport', label:'Transportation', sub:'Roads, UTA, biking, walking'}
   ];
+
+  // Auto tags: words in what someone types that point to a topic. Runs in the
+  // browser, so nothing leaves the page until they send.
+  const HINTS = {
+    help: {
+      benefits: /\b(unemploy|snap|food stamps?|wic\b|child ?care|daycare|dws\b|tanf|benefits?\b|disability)/i,
+      health: /\b(medicaid|chip\b|health|hospital|doctor|clinic|insurance|prescription|medical|medicine)/i,
+      housing: /\b(rent(s|al|er|ers|ing)?\b|landlord|evict|apartment|lease|mortgage|housing|mold|hoa\b|homeless)/i,
+      taxes: /\b(tax(es)?\b|refund|irs\b)/i,
+      transport: /\b(dmv\b|driver'?s? licen[sc]e|vehicle|cars?\b|road|traffic|udot\b|uta\b|bus(es)?\b|frontrunner|trax\b|registration|potholes?)/i,
+      schools: /\b(school|teacher|student|college|university|tuition|uvu\b|byu\b|classroom|iep\b)/i,
+      local: /\b(city|county|mayor|council|zoning|neighborhood|parking|code enforcement)/i
+    },
+    bill: {
+      housing: /\b(rent(s|al|er|ers|ing)?\b|landlord|housing|home prices?|mortgage|evict|utilit|grocer|afford|cost of living|zoning|power bill)/i,
+      health: /\b(health|medicaid|hospital|doctor|insurance|prescription|child ?care|daycare|seniors?\b|famil|mental|abortion)/i,
+      environment: /\b(air\b|water|great salt lake|pollut|climate|public lands?|wildfire|drought|solar|emissions|smog|inversion)/i,
+      government: /\b(elections?\b|vot(e|es|ing|er)\b|courts?\b|judge|ethics|civil rights|police|prison|lobby|campaign|corrupt|immigra|transgender|lgbt)/i,
+      education: /\b(school|teacher|student|college|university|tuition|classroom)/i,
+      economy: /\b(wages?\b|jobs?\b|workers?\b|union|small business|employer|employee|paid leave|hiring)/i,
+      taxes: /\b(tax(es)?\b|budget|spending|subsid)/i,
+      transport: /\b(road|traffic|uta\b|transit|bus(es)?\b|trains?\b|frontrunner|trax\b|bik(e|es|ing)\b|sidewalk|walk(ing|able)|highway|parking|cars?\b)/i
+    }
+  };
+
+  // David's own photos of Provo. The second value is where to crop from, top to bottom.
+  const PHOTOS = [
+    ['y-mountain', 55], ['knight-block', 45], ['frontrunner', 45], ['joaquin-roofs', 60],
+    ['excelsior', 22], ['utah-lake', 65], ['tabernacle', 45], ['center-street', 55],
+    ['startup-building', 38], ['canyon', 55], ['valley', 65]
+  ];
+  // full address, because the Squarespace loader runs this page on davidforutah.com
+  const PHOTO_DIR = 'https://david-chappell-it.github.io/gethelp/img/';
+
+  // Fades to the next photo every 6 seconds. A photo that won't load is skipped.
+  function slideshow() {
+    const box = document.getElementById('gh-slides');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let i = -1, fails = 0;
+    function next() {
+      i = (i + 1) % PHOTOS.length;
+      const [name, y] = PHOTOS[i];
+      const img = new Image();
+      img.alt = '';
+      img.style.objectPosition = `50% ${y}%`;
+      img.onload = () => {
+        fails = 0;
+        box.append(img);
+        requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add('is-on')));
+        while (box.children.length > 2) box.firstChild.remove();
+        if (!still) setTimeout(next, 6000);
+      };
+      img.onerror = () => { if (++fails < PHOTOS.length) next(); };
+      img.src = PHOTO_DIR + name + '.jpg';
+    }
+    next();
+  }
+  slideshow();
 
   const MODES = {
     help: {
@@ -550,7 +638,9 @@
   }
 
   const $ = id => document.getElementById(id);
+  const val = id => $(id).value.trim();
   const picked = new Set();
+  const byHand = new Map(); // tags someone tapped, which typing never overrides
   let contact = '';
   let mode = 'help';
   let where = null;
@@ -560,12 +650,14 @@
     const ok = mode === 'bill' || (where && (where.districtStatus === 'found' || where.districtStatus === 'unavailable'));
     $('gh-send').disabled = !ok;
     $('gh-send').classList.toggle('locked', !ok);
-    $('gh-send').textContent = ok ? 'Send it' : 'Check your district to send';
+    const label = { help: 'Send request', bill: 'Send idea', weigh: 'Send weigh-in' }[mode];
+    $('gh-send').textContent = ok ? label : 'Check your district to send';
   }
 
   function setMode(m) {
     if (m !== mode) {
       picked.clear();
+      byHand.clear();
       document.querySelectorAll('.gh .bad').forEach(el => el.classList.remove('bad'));
       $('gh-msg').className = 'gh-msg';
     }
@@ -576,19 +668,37 @@
       el.style.display = el.dataset.mode.split(' ').includes(m) ? '' : 'none';
     });
     $('gh-step3').textContent = cfg.step3;
+    $('gh-tags-label').firstChild.textContent = m === 'bill' ? 'Tags for your idea ' : 'Tags for your ticket ';
     $('gh-where-num').textContent = m === 'bill' ? '3' : m === 'weigh' ? '5' : '4';
     $('gh-summary-label').textContent = cfg.summaryLabel;
     $('gh-summary').placeholder = cfg.summaryPlaceholder;
     $('gh-issues').innerHTML = cfg.issues.map(i =>
-      `<button type="button" class="gh-issue${picked.has(i.id) ? ' on' : ''}" data-id="${i.id}"><b>${i.icon}</b><span>${i.label}${i.sub ? `<small>${i.sub}</small>` : ''}</span></button>`
+      `<button type="button" class="gh-issue${picked.has(i.id) ? ' on' : ''}" data-id="${i.id}" title="${i.sub}" aria-pressed="${picked.has(i.id)}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[i.icon || i.id]}</svg>${i.label}</button>`
     ).join('');
+    autoTag();
     readySend();
   }
+
+  function autoTag() {
+    const text = ['gh-summary', ...(mode === 'bill' ? ['gh-problem', 'gh-solution'] : ['gh-details', 'gh-agency'])].map(val).join(' ');
+    $('gh-issues').querySelectorAll('.gh-issue').forEach(b => {
+      const id = b.dataset.id;
+      const hint = (HINTS[mode] || {})[id];
+      const on = byHand.has(id) ? byHand.get(id) : !!hint && hint.test(text);
+      on ? picked.add(id) : picked.delete(id);
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on);
+    });
+  }
+  ['gh-summary', 'gh-details', 'gh-agency', 'gh-problem', 'gh-solution'].forEach(id => $(id).addEventListener('input', autoTag));
 
   $('gh-type').addEventListener('click', e => {
     const b = e.target.closest('.gh-pill');
     if (!b) return;
     const t = b.dataset.v;
+    const u = new URL(location.href); // keeps the picked section through a refresh or a shared link
+    u.searchParams.set('type', t);
+    history.replaceState(history.state, '', u);
     $('gh-type').querySelectorAll('.gh-pill').forEach(p => p.classList.toggle('on', p === b));
     ['meet', 'other'].forEach(k => { $('gh-alt-' + k).style.display = k === t ? 'block' : 'none'; });
     const isForm = t === 'help' || t === 'bill' || t === 'weigh';
@@ -617,7 +727,7 @@
 
   // Open a section straight away: data-type on the mount, ?type=bill, or #bill
   const mount = document.getElementById('gethelp-mount');
-  const want = (mount && mount.dataset.type) || new URLSearchParams(location.search).get('type') || location.hash.slice(1);
+  const want = new URLSearchParams(location.search).get('type') || (mount && mount.dataset.type) || location.hash.slice(1);
   const pill = want && $('gh-type').querySelector(`.gh-pill[data-v="${want === 'ideas' ? 'bill' : want}"]`);
   if (pill) pill.click();
 
@@ -625,9 +735,8 @@
     const b = e.target.closest('.gh-issue');
     if (!b) return;
     const id = b.dataset.id;
-    if (picked.has(id)) picked.delete(id);
-    else picked.add(id);
-    b.classList.toggle('on', picked.has(id));
+    byHand.set(id, !picked.has(id));
+    autoTag();
   });
 
   $('gh-stance').addEventListener('click', e => {
@@ -818,6 +927,7 @@
     $('gh-form').reset();
     $('gh-bsession').value = '2027';
     picked.clear();
+    byHand.clear();
     where = null;
     $('gh-dist').className = 'gh-dist';
     $('gh-where-msg').className = 'gh-msg';
@@ -830,8 +940,6 @@
     $('gh-form').style.display = '';
     $('gh-form').scrollIntoView({behavior: 'smooth', block: 'start'});
   });
-
-  const val = id => $(id).value.trim();
 
   function oops(text, fields) {
     $('gh-msg').textContent = text;
