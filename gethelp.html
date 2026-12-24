@@ -134,7 +134,6 @@
   }
   .gh-issue:hover { border-color: var(--brown); }
   .gh-issue.on { background: var(--brown); color: #f0e6cc; border-color: var(--brown); }
-  .gh-issue small { display: block; font-size: 11px; opacity: .75; margin-top: 1px; line-height: 1.25; }
 
   .gh-pills { display: flex; gap: 8px; flex-wrap: wrap; }
   .gh-about {
@@ -192,6 +191,8 @@
   .gh .gh-alt a.gh-go:hover,
   .gh .gh-alt a.gh-go:focus { color: var(--amber) !important; text-decoration: none !important; }
   .gh .gh-alt a.gh-go:hover { background: var(--green-dark) !important; }
+  .gh .gh-alt a.gh-go.quiet { background: transparent !important; box-shadow: inset 0 0 0 2px var(--green); color: var(--green-dark) !important; }
+  .gh .gh-alt a.gh-go.quiet:hover { background: var(--green-light) !important; }
 
   .gh-check {
     display: grid;
@@ -344,7 +345,7 @@
     Email or text me and I'll get your message to the right person.
     <div class="gh-go-pair">
       <a class="gh-go" href="mailto:info@davidforutah.com">Email info@davidforutah.com</a>
-      <a class="gh-go" href="sms:8019602217">Text 801-960-2217</a>
+      <a class="gh-go quiet" href="sms:8019602217">Text 801-960-2217</a>
     </div>
   </div>
 
@@ -573,7 +574,7 @@
     $('gh-summary-label').textContent = cfg.summaryLabel;
     $('gh-summary').placeholder = cfg.summaryPlaceholder;
     $('gh-issues').innerHTML = cfg.issues.map(i =>
-      `<button type="button" class="gh-issue${picked.has(i.id) ? ' on' : ''}" data-id="${i.id}">${i.label}${i.sub ? `<small>${i.sub}</small>` : ''}</button>`
+      `<button type="button" class="gh-issue${picked.has(i.id) ? ' on' : ''}" data-id="${i.id}" title="${i.sub}">${i.label}</button>`
     ).join('');
     readySend();
   }
@@ -582,6 +583,9 @@
     const b = e.target.closest('.gh-pill');
     if (!b) return;
     const t = b.dataset.v;
+    const u = new URL(location.href); // keeps the picked section through a refresh or a shared link
+    u.searchParams.set('type', t);
+    history.replaceState(history.state, '', u);
     $('gh-type').querySelectorAll('.gh-pill').forEach(p => p.classList.toggle('on', p === b));
     ['meet', 'other'].forEach(k => { $('gh-alt-' + k).style.display = k === t ? 'block' : 'none'; });
     const isForm = t === 'help' || t === 'bill' || t === 'weigh';
@@ -610,7 +614,7 @@
 
   // Open a section straight away: data-type on the mount, ?type=bill, or #bill
   const mount = document.getElementById('gethelp-mount');
-  const want = (mount && mount.dataset.type) || new URLSearchParams(location.search).get('type') || location.hash.slice(1);
+  const want = new URLSearchParams(location.search).get('type') || (mount && mount.dataset.type) || location.hash.slice(1);
   const pill = want && $('gh-type').querySelector(`.gh-pill[data-v="${want === 'ideas' ? 'bill' : want}"]`);
   if (pill) pill.click();
 
