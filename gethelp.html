@@ -363,7 +363,7 @@
       <input type="text" id="gh-summary" maxlength="90" placeholder="e.g. Unemployment claim stuck for 6 weeks">
     </div>
     <div class="gh-tags" role="group" aria-labelledby="gh-tags-label">
-      <span class="gh-label" id="gh-tags-label">Tags for your ticket <i>(pick any)</i></span>
+      <span class="gh-label" id="gh-tags-label">Tags for your ticket <i>(fills in as you type, tap to change)</i></span>
       <div class="gh-issues" id="gh-issues"></div>
     </div>
     </div>
@@ -534,6 +534,30 @@
     {id:'transport', label:'Transportation', sub:'Roads, UTA, biking, walking'}
   ];
 
+  // Auto tags: words in what someone types that point to a topic. Runs in the
+  // browser, so nothing leaves the page until they send.
+  const HINTS = {
+    help: {
+      benefits: /\b(unemploy|snap|food stamps?|wic\b|child ?care|daycare|dws\b|tanf|benefits?\b|disability)/i,
+      health: /\b(medicaid|chip\b|health|hospital|doctor|clinic|insurance|prescription|medical|medicine)/i,
+      housing: /\b(rent(s|al|er|ers|ing)?\b|landlord|evict|apartment|lease|mortgage|housing|mold|hoa\b|homeless)/i,
+      taxes: /\b(tax(es)?\b|refund|irs\b)/i,
+      transport: /\b(dmv\b|driver'?s? licen[sc]e|vehicle|cars?\b|road|traffic|udot\b|uta\b|bus(es)?\b|frontrunner|trax\b|registration|potholes?)/i,
+      schools: /\b(school|teacher|student|college|university|tuition|uvu\b|byu\b|classroom|iep\b)/i,
+      local: /\b(city|county|mayor|council|zoning|neighborhood|parking|code enforcement)/i
+    },
+    bill: {
+      housing: /\b(rent(s|al|er|ers|ing)?\b|landlord|housing|home prices?|mortgage|evict|utilit|grocer|afford|cost of living|zoning|power bill)/i,
+      health: /\b(health|medicaid|hospital|doctor|insurance|prescription|child ?care|daycare|seniors?\b|famil|mental|abortion)/i,
+      environment: /\b(air\b|water|great salt lake|pollut|climate|public lands?|wildfire|drought|solar|emissions|smog|inversion)/i,
+      government: /\b(elections?\b|vot(e|es|ing|er)\b|courts?\b|judge|ethics|civil rights|police|prison|lobby|campaign|corrupt|immigra|transgender|lgbt)/i,
+      education: /\b(school|teacher|student|college|university|tuition|classroom)/i,
+      economy: /\b(wages?\b|jobs?\b|workers?\b|union|small business|employer|employee|paid leave|hiring)/i,
+      taxes: /\b(tax(es)?\b|budget|spending|subsid)/i,
+      transport: /\b(road|traffic|uta\b|transit|bus(es)?\b|trains?\b|frontrunner|trax\b|bik(e|es|ing)\b|sidewalk|walk(ing|able)|highway|parking|cars?\b)/i
+    }
+  };
+
   const MODES = {
     help: {
       step3: "What's going on?",
@@ -566,7 +590,9 @@
   }
 
   const $ = id => document.getElementById(id);
+  const val = id => $(id).value.trim();
   const picked = new Set();
+  const byHand = new Map(); // tags someone tapped, which typing never overrides
   let contact = '';
   let mode = 'help';
   let where = null;
@@ -583,6 +609,7 @@
   function setMode(m) {
     if (m !== mode) {
       picked.clear();
+      byHand.clear();
       document.querySelectorAll('.gh .bad').forEach(el => el.classList.remove('bad'));
       $('gh-msg').className = 'gh-msg';
     }
@@ -600,8 +627,22 @@
     $('gh-issues').innerHTML = cfg.issues.map(i =>
       `<button type="button" class="gh-issue${picked.has(i.id) ? ' on' : ''}" data-id="${i.id}" title="${i.sub}" aria-pressed="${picked.has(i.id)}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[i.icon || i.id]}</svg>${i.label}</button>`
     ).join('');
+    autoTag();
     readySend();
   }
+
+  function autoTag() {
+    const text = ['gh-summary', ...(mode === 'bill' ? ['gh-problem', 'gh-solution'] : ['gh-details', 'gh-agency'])].map(val).join(' ');
+    $('gh-issues').querySelectorAll('.gh-issue').forEach(b => {
+      const id = b.dataset.id;
+      const hint = (HINTS[mode] || {})[id];
+      const on = byHand.has(id) ? byHand.get(id) : !!hint && hint.test(text);
+      on ? picked.add(id) : picked.delete(id);
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on);
+    });
+  }
+  ['gh-summary', 'gh-details', 'gh-agency', 'gh-problem', 'gh-solution'].forEach(id => $(id).addEventListener('input', autoTag));
 
   $('gh-type').addEventListener('click', e => {
     const b = e.target.closest('.gh-pill');
@@ -646,10 +687,8 @@
     const b = e.target.closest('.gh-issue');
     if (!b) return;
     const id = b.dataset.id;
-    if (picked.has(id)) picked.delete(id);
-    else picked.add(id);
-    b.classList.toggle('on', picked.has(id));
-    b.setAttribute('aria-pressed', picked.has(id));
+    byHand.set(id, !picked.has(id));
+    autoTag();
   });
 
   $('gh-stance').addEventListener('click', e => {
@@ -840,6 +879,7 @@
     $('gh-form').reset();
     $('gh-bsession').value = '2027';
     picked.clear();
+    byHand.clear();
     where = null;
     $('gh-dist').className = 'gh-dist';
     $('gh-where-msg').className = 'gh-msg';
@@ -852,8 +892,6 @@
     $('gh-form').style.display = '';
     $('gh-form').scrollIntoView({behavior: 'smooth', block: 'start'});
   });
-
-  const val = id => $(id).value.trim();
 
   function oops(text, fields) {
     $('gh-msg').textContent = text;
