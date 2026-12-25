@@ -30,7 +30,7 @@
   }
   .gh *, .gh *::before, .gh *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-  .gh-page { max-width: 740px; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+  .gh-page { max-width: 740px; margin: 0 auto; padding: 3.5rem 1rem 6rem; }
 
   .gh-title {
     font-family: 'VS John Muir Serif', serif;
@@ -314,17 +314,6 @@
   .gh .gh-look:not(:hover) { background-color: #fff; }
   .gh .gh-check input:checked + .gh-box { background-color: var(--green); }
 
-  /* photos across the top, title over them, same as the bill board */
-  .gh .gh-hero { position: relative; aspect-ratio: 16 / 9; max-height: 260px; width: 100%; border-radius: 6px; overflow: hidden; background: #4a2e07; margin-bottom: 1.75rem; }
-  .gh .gh-hero img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; opacity: 0; transition: opacity 1.2s; animation: gh-drift 16s ease-in-out infinite alternate; }
-  .gh .gh-hero img.is-on { opacity: 1; }
-  .gh .gh-hero img:nth-of-type(even) { animation-name: gh-drift-back; }
-  .gh .gh-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 45%, rgba(30, 18, 2, .8)); }
-  .gh .gh-hero .gh-title { position: absolute; z-index: 1; left: 18px; right: 18px; bottom: 20px; margin: 0; color: #f2efe2; text-shadow: 0 2px 8px rgba(0, 0, 0, .5); }
-  @keyframes gh-drift { from { transform: scale(1.04) translate(-1%, -1%); } to { transform: scale(1.12) translate(2%, 1%); } }
-  @keyframes gh-drift-back { from { transform: scale(1.12) translate(-2%, 1%); } to { transform: scale(1.04) translate(1%, -1%); } }
-  @media (prefers-reduced-motion: reduce) { .gh .gh-hero img { animation: none; } }
-
   @media (max-width: 560px) {
     .gh-row, .gh-row.three, .gh-go-pair, .gh-bill { grid-template-columns: 1fr; }
   }
@@ -332,10 +321,7 @@
 
 <div class="gh">
 <div class="gh-page">
-  <header class="gh-hero">
-    <div id="gh-slides" aria-hidden="true"></div>
-    <h1 class="gh-title">How can I help?</h1>
-  </header>
+  <h1 class="gh-title">How can I help?</h1>
   <div class="gh-lede">
     Want to weigh in on a bill, stuck with a state agency, got an idea for a bill, or want to sit down and talk? Add your address at the end so I know who represents you. I read every message.
   </div>
@@ -571,40 +557,6 @@
       transport: /\b(road|traffic|uta\b|transit|bus(es)?\b|trains?\b|frontrunner|trax\b|bik(e|es|ing)\b|sidewalk|walk(ing|able)|highway|parking|cars?\b)/i
     }
   };
-
-  // David's own photos of Provo. The second value is where to crop from, top to bottom.
-  const PHOTOS = [
-    ['y-mountain', 55], ['knight-block', 45], ['frontrunner', 45], ['joaquin-roofs', 60],
-    ['excelsior', 22], ['utah-lake', 65], ['tabernacle', 45], ['center-street', 55],
-    ['startup-building', 38], ['canyon', 55], ['valley', 65]
-  ];
-  // full address, because the Squarespace loader runs this page on davidforutah.com
-  const PHOTO_DIR = 'https://david-chappell-it.github.io/gethelp/img/';
-
-  // Fades to the next photo every 6 seconds. A photo that won't load is skipped.
-  function slideshow() {
-    const box = document.getElementById('gh-slides');
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let i = -1, fails = 0;
-    function next() {
-      i = (i + 1) % PHOTOS.length;
-      const [name, y] = PHOTOS[i];
-      const img = new Image();
-      img.alt = '';
-      img.style.objectPosition = `50% ${y}%`;
-      img.onload = () => {
-        fails = 0;
-        box.append(img);
-        requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add('is-on')));
-        while (box.children.length > 2) box.firstChild.remove();
-        if (!still) setTimeout(next, 6000);
-      };
-      img.onerror = () => { if (++fails < PHOTOS.length) next(); };
-      img.src = PHOTO_DIR + name + '.jpg';
-    }
-    next();
-  }
-  slideshow();
 
   const MODES = {
     help: {
