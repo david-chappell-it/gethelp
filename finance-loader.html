@@ -1,0 +1,9 @@
+<iframe id="finance-frame" src="https://david-chappell-it.github.io/gethelp/finance.html" title="David's Campaign Finance Dashboard" style="display:block;width:100%;height:2400px;border:0"></iframe>
+<script>
+window.addEventListener('message', function (e) {
+  var frame = document.getElementById('finance-frame');
+  if (frame && e.source === frame.contentWindow && e.data && e.data.financeHeight) {
+    frame.style.height = e.data.financeHeight + 'px';
+  }
+});
+</script>

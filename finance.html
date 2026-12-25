@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>David's Campaign Finance Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab+Highlight:wght@400;700&family=Fredoka:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+@font-face {
+  font-family: 'VS John Muir Serif';
+  src: url('https://static1.squarespace.com/static/6a0cdd8dbef19f4286fea8b0/t/6a10c46d0466a022dd881b97/1779483757866/VSJohnMuirSerif.woff2') format('woff2');
+}
+@font-face{font-family:'VS Trailhead';src:url('https://static1.squarespace.com/static/6a0cdd8dbef19f4286fea8b0/t/6a10c5c7842261086b8666c1/1779484103995/VSTrailhead-Clean.woff2') format('woff2');}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:#dcd2ab;font-family:'VS Trailhead', sans-serif;min-height:100vh;}
+:root{
+  --bg:#dcd2ab;--card:#f6f3e7;--border:#c4b88a;--brown:#7e4f14;--brown-dark:#4a2e07;
+  --brown-mid:#a06820;--green:#59841b;--green-light:#e8f5d4;--green-dark:#2d4a0a;
+  --orange:#e8581e;--orange-light:#fde8d8;--amber:#ffa71b;--light:#f2efe2;
+  --muted:#7a6548;
+}
+.page{max-width:720px;margin:0 auto;padding:1.25rem 1rem 3rem;}
+.wip-banner{background:var(--green);color:var(--amber);text-align:center;padding:.5rem 1rem;font-size:13px;font-weight:600;letter-spacing:.08em;font-family:'Fredoka',sans-serif;}
+.wip-banner.hidden{display:none;}
+.page-title{font-family:'VS John Muir Serif', serif;color:#59841b;font-size:clamp(1.6rem,5vw,2.4rem);line-height:1.15;margin:1.25rem 0 .5rem;}
+.section-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.1rem 1.15rem;margin-bottom:1.25rem;position:relative;}
+.card-top{margin:-1.1rem -1.15rem 2rem;height:26px;padding:0 1.15rem;border-radius:13px 13px 0 0;display:flex;align-items:flex-end;overflow:visible;}
+.card-top.c-green{background:var(--green);}
+.card-top.c-orange{background:var(--orange);}
+.sec-badge{display:block;font-family:'Fredoka',sans-serif;font-weight:700;font-size:20px;letter-spacing:.03em;text-transform:uppercase;color:var(--card);paint-order:stroke fill;transform:translateY(12px);}
+.sec-badge.c-green{-webkit-text-stroke:6px var(--green);}
+.sec-badge.c-orange{-webkit-text-stroke:6px var(--orange);}
+.filter-bar{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:.5rem;align-items:center;}
+.section-label{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:500;margin-bottom:5px;margin-top:1rem;}
+.section-label:first-of-type{margin-top:0;}
+.fchip{padding:4px 11px;border-radius:20px;border:2px solid var(--border);background:var(--card);cursor:pointer;font-size:12px;font-family:'Fredoka',sans-serif;font-weight:500;color:var(--brown);transition:all .12s;position:relative;}
+.fchip:hover{border-color:var(--brown);transform:translateY(-1px);}
+.fchip.on{color:#fff;border-color:transparent;}
+.fchip.on::after{content:'✓';position:absolute;top:-5px;right:-5px;width:14px;height:14px;background:#fff;border-radius:50%;font-size:9px;color:var(--brown);font-weight:700;line-height:14px;text-align:center;}
+.fchip.ctrl{background:transparent;border:2px dashed var(--border);color:var(--muted);font-size:12px;}
+.fchip.ctrl:hover{border-color:var(--brown);color:var(--brown);}
+.year-chip{padding:3px 9px;border-radius:20px;border:2px solid var(--border);background:var(--card);cursor:pointer;font-size:12px;font-family:'Fredoka',sans-serif;font-weight:500;color:var(--brown);transition:all .12s;}
+.year-chip:hover{border-color:var(--brown);}
+.year-chip.on{background:var(--brown);color:#e8d8b8;border-color:var(--brown);}
+.divider-v{width:1px;height:22px;background:var(--border);}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.9rem 1.2rem;margin:1rem 0 1.2rem;padding:.9rem 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.met{padding:0;}
+.met-l{font-size:11px;color:var(--muted);margin:0 0 4px;text-transform:uppercase;letter-spacing:.05em;font-weight:500;}
+.met-v{font-size:22px;font-weight:600;color:var(--brown);}
+.met-s{font-size:11px;color:var(--muted);margin-top:3px;}
+.met.highlight .met-v{color:var(--brown);}
+.tabs{display:flex;gap:7px;margin-bottom:1rem;flex-wrap:wrap;}
+.tab{padding:5px 16px;border-radius:20px;border:2px solid var(--border);background:var(--card);cursor:pointer;font-size:13px;font-family:'Fredoka',sans-serif;font-weight:500;color:var(--muted);transition:all .12s;}
+.tab:hover{border-color:var(--brown);}
+.tab.active{background:var(--brown);color:#e8d8b8;border-color:var(--brown);}
+.sec{display:none;}.sec.active{display:block;}
+.drow{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--border);}
+.drow:last-child{border-bottom:none;}
+.dname-block{min-width:180px;flex:0 0 180px;}
+.dn{font-size:13px;color:var(--brown);font-weight:500;line-height:1.3;}
+.dbw{flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden;}
+.db{height:100%;border-radius:4px;}
+.da{font-size:13px;font-weight:600;color:var(--brown);min-width:70px;text-align:right;}
+.dc{font-size:11px;min-width:90px;text-align:right;font-weight:500;}
+@media(max-width:520px){.dname-block{min-width:140px;flex:0 0 140px;}.dc{display:none;}}
+.vrow{display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:1px solid var(--border);}
+.vrow:last-child{border-bottom:none;}
+.vn{flex:0 0 180px;min-width:0;font-size:13px;color:var(--brown);font-weight:500;line-height:1.3;}
+.vbw{flex:1;min-width:0;display:flex;align-items:center;gap:6px;}
+.vb{height:20px;flex:none;border-radius:4px;display:flex;align-items:center;padding:0;box-sizing:border-box;overflow:hidden;}
+.vb .va{padding:0 7px;}
+.va{font-size:12px;font-weight:600;color:#fff;white-space:nowrap;}
+.va.out{color:var(--brown);}
+.vp{flex:0 0 42px;font-size:13px;font-weight:600;color:var(--muted);text-align:right;}
+.vrow.other .vn{color:var(--muted);font-style:italic;}
+@media(max-width:520px){.vn{flex-basis:110px;font-size:12px;}}
+.leg{display:flex;flex-wrap:wrap;gap:7px 14px;margin-bottom:.9rem;}
+.li{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--brown);font-weight:500;}
+.ld{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+.empty{font-size:13px;color:var(--muted);padding:2rem 0;text-align:center;}
+.bar-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);}
+.bar-row:last-child{border-bottom:none;}
+.bar-label{font-size:12px;color:var(--brown);font-weight:500;min-width:160px;flex:0 0 160px;line-height:1.3;}
+.bar-label.has-tip{display:inline-flex;align-items:center;gap:5px;}
+.info-ic{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;flex-shrink:0;border-radius:50%;background:var(--border);color:var(--brown);font-size:9px;font-weight:700;font-style:italic;font-family:Georgia,serif;}
+.tip-pop{position:fixed;z-index:1000;max-width:240px;background:var(--brown-dark);color:#f2efe2;font-size:11px;line-height:1.6;padding:8px 10px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none;opacity:0;transform:translateY(2px);transition:opacity .12s,transform .12s;}
+.tip-pop.show{opacity:1;transform:translateY(0);}
+.tip-pop div{padding:1px 0;}
+.bar-track{flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;}
+.bar-val{font-size:12px;font-weight:600;color:var(--brown);min-width:55px;text-align:right;}
+.bar-count{font-size:11px;color:var(--muted);min-width:40px;text-align:right;}
+@media(max-width:520px){.bar-label{min-width:100px;flex:0 0 100px;}.bar-count{display:none;}}
+.data-note{margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--border);}
+.data-note h2{font-size:13px;font-weight:600;color:var(--brown);margin-bottom:.6rem;text-transform:uppercase;letter-spacing:.06em;}
+.data-note p{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:0;}
+.data-note p:last-child{margin-bottom:0;}
+.data-note strong{color:var(--brown-mid);}
+.data-note .dn-foot{font-size:11px;color:var(--muted);margin-top:.8rem;padding-top:.6rem;border-top:1px solid var(--border);}
+html.framed body{min-height:0;overflow:hidden;}
+</style>
+</head>
+<body>
+<div class="wip-banner" id="wip-banner">✱ Updated November 20, 2026 ✱ <br> <i style="font-size: 0.85em; color: #ffa71b; font-weight: 400;">Submit corrections to info@davidforutah.com</i></div>
+<div class="page">
+  <h1 class="page-title">David's Campaign Finance Dashboard</h1>
+  <div class="section-card">
+    <div class="card-top c-green"><span class="sec-badge c-green">Contributions</span></div>
+    <div class="section-label">Year</div>
+    <div class="filter-bar" id="year-filters"></div>
+    <div class="section-label">Donor type — click to toggle</div>
+    <div class="filter-bar" id="type-filters"></div>
+    <div class="filter-bar">
+      <button class="fchip ctrl" onclick="selectAll()">Show all</button>
+      <button class="fchip ctrl" onclick="selectNone()">Hide all</button>
+    </div>
+    <div class="metrics" id="metrics"></div>
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('overview',this)">Overview</button>
+      <button class="tab" onclick="showTab('top',this)">Top donors</button>
+      <button class="tab" onclick="showTab('location',this)">Locations</button>
+      <button class="tab" onclick="showTab('occupation',this)">Occupations</button>
+    </div>
+    <div class="inner-box">
+      <div class="sec active" id="sec-overview">
+        <div class="leg" id="pie-legend"></div>
+        <div style="height:200px;position:relative;"><canvas id="pieC" role="img" aria-label="Donut chart of contributions by donor type"></canvas></div>
+      </div>
+      <div class="sec" id="sec-top"><div id="top-list"></div></div>
+      <div class="sec" id="sec-location">
+        <div style="margin-bottom:.75rem;">
+          <span style="font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:500;">Sort by: </span>
+          <button class="fchip" id="loc-sort-amt" style="padding:3px 10px;font-size:12px;" onclick="setLocSort('amt')">$ Amount</button>
+          <button class="fchip" id="loc-sort-donors" style="padding:3px 10px;font-size:12px;" onclick="setLocSort('donors')">Donors</button>
+        </div>
+        <div id="location-list"></div>
+      </div>
+      <div class="sec" id="sec-occupation">
+        <div style="margin-bottom:.75rem;">
+          <span style="font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:500;">Sort by: </span>
+          <button class="fchip" id="occ-sort-amt" style="padding:3px 10px;font-size:12px;" onclick="setOccSort('amt')">$ Amount</button>
+          <button class="fchip" id="occ-sort-donors" style="padding:3px 10px;font-size:12px;" onclick="setOccSort('donors')">Donors</button>
+        </div>
+        <div id="occupation-list"></div>
+      </div>
+    </div>
+  </div>
+  <div class="section-card">
+    <div class="card-top c-orange"><span class="sec-badge c-orange">Expenses</span></div>
+    <div class="metrics" id="exp-metrics"></div>
+    <div class="section-label">By category — hover the chart for details</div>
+    <div class="leg" id="exp-legend"></div>
+    <div style="height:220px;position:relative;"><canvas id="expPieC" role="img" aria-label="Doughnut chart of expenses by category"></canvas></div>
+    <div class="section-label" style="margin-top:1.5rem;">Top vendors — share of total spent</div>
+    <div id="vendor-list"></div>
+  </div>
+  <div class="data-note">
+    <h2>Notes &amp; definitions</h2>
+    <p><strong>Non-corporate PAC:</strong> PACs not affiliated with a single for-profit company, including labor union PACs and ideological PACs.</p>
+    <p><strong>Party Related:</strong> Contributions from Democratic Party committees, party caucus funds, clubs, or other candidate committees.</p>
+    <p><strong>Individuals:</strong> Donations from private citizens. Last names removed to protect privacy.</p>
+    <p><strong>Self:</strong> Contributions from David Chappell or David Shill (previous last name).</p>
+    <p><u>Contribution data source:</u> Internal campaign contribution records. All contributions are from the current campaign cycle (2025&ndash;2026). In-kind donations are not included.</p>
+    <p><u>Expense data source:</u> Internal campaign bank and expense records. Category totals reflect actual spend to date; hover the expense chart for what each category covers.</p>
+  </div>
+</div>
+<script>
+const TYPE_ORDER=["Party Related","Unions","Non-corporate PAC","Individuals","Self"];
+const COLORS={"Party Related":"#3d2b14","Unions":"#1a5c7a","Non-corporate PAC":"#c8880a","Individuals":"#4a7c1f","Self":"#a89070"};
+const DEFAULT_HIDDEN=new Set(["Party Related","Self"]);
+
+const RAW=[
+  {type:"Individuals",name:"Scott D.",amt:100.00,date:"2026-11-17",city:"Salt Lake City",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Xarissa M.",amt:50.00,date:"2026-11-12",city:"Mesa",state:"AZ",occ:"Sales Manager",emp:"Precision Concrete Cutting"},
+  {type:"Individuals",name:"Jessica B.",amt:100.00,date:"2026-11-11",city:"Highland",state:"UT",occ:"Horticulturist",emp:"Sunline Landscaping"},
+  {type:"Individuals",name:"Trilby C.",amt:100.00,date:"2026-11-09",city:"Provo",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Aubrey J.",amt:5.00,date:"2026-11-04",city:"Lehi",state:"UT",occ:"Event/Volunteer Coordinator",emp:"Community Action Services and Food Bank"},
+  {type:"Non-corporate PAC",name:"Reflect Utah",amt:750.00,date:"2026-11-03",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Kent U.",amt:1600.00,date:"2026-11-03",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Sandi G.",amt:50.00,date:"2026-11-03",city:"Gilbert",state:"AZ",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Luke M.",amt:10.00,date:"2026-11-01",city:"Midvale",state:"UT",occ:"Project Manager",emp:"Boostability"},
+  {type:"Individuals",name:"Emma S.",amt:15.00,date:"2026-10-27",city:"Provo",state:"UT",occ:"Floral coordinator",emp:"Rosie Rue"},
+  {type:"Individuals",name:"Brian B.",amt:20.00,date:"2026-10-27",city:"Murrieta",state:"CA",occ:"DSP",emp:"Rise services"},
+  {type:"Individuals",name:"Alejandro B.",amt:3.00,date:"2026-10-26",city:"Provo",state:"UT",occ:"Student",emp:"BYU"},
+  {type:"Unions",name:"United Steelworkers District 12",amt:1000.00,date:"2026-10-26",city:"Castle Rock",state:"CO",occ:"",emp:""},
+  {type:"Individuals",name:"Andrew R.",amt:50.00,date:"2026-10-22",city:"Salt Lake City",state:"UT",occ:"Interior designer",emp:"AE Urbia"},
+  {type:"Individuals",name:"Ronda E.",amt:1.00,date:"2026-10-20",city:"Riverton",state:"UT",occ:"Sales manager",emp:"Holbrook and associates"},
+  {type:"Individuals",name:"Jen C.",amt:20.00,date:"2026-10-20",city:"Salt Lake City",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Larry B.",amt:50.00,date:"2026-10-20",city:"Millcreek",state:"UT",occ:"Retired",emp:"Retired"},
+  {type:"Unions",name:"AFSCME People",amt:1000.00,date:"2026-10-20",city:"West Valley City",state:"UT",occ:"",emp:""},
+  {type:"Individuals",name:"Kaye L.",amt:10.00,date:"2026-10-19",city:"Park City",state:"UT",occ:"Accountant",emp:"Self"},
+  {type:"Individuals",name:"Jonathan N.",amt:8.00,date:"2026-10-19",city:"Clearfield",state:"UT",occ:"Software Engineer",emp:"1nHealth"},
+  {type:"Individuals",name:"Kathryn K.",amt:10.00,date:"2026-10-19",city:"Sandy",state:"UT",occ:"psychologist",emp:"self"},
+  {type:"Individuals",name:"Kristin M.",amt:10.00,date:"2026-10-19",city:"Salt Lake City",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Theresa S.",amt:5.00,date:"2026-10-19",city:"Portland",state:"OR",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Sunny G.",amt:15.00,date:"2026-10-19",city:"Provo",state:"UT",occ:"Cashier/Clerk",emp:"South End Market"},
+  {type:"Individuals",name:"Andrew J.",amt:10.00,date:"2026-10-17",city:"Freedom",state:"WY",occ:"MA",emp:"Lotus Rheumatology"},
+  {type:"Individuals",name:"Vijay R.",amt:10.00,date:"2026-10-17",city:"Alexandria",state:"VA",occ:"IT Professional",emp:"Fed Gov't"},
+  {type:"Individuals",name:"Hayden H.",amt:100.00,date:"2026-10-16",city:"Cedar Hills",state:"UT",occ:"Grant Specialist",emp:"Skagit Valley College"},
+  {type:"Individuals",name:"Marion P.",amt:10.00,date:"2026-10-16",city:"Lehi",state:"UT",occ:"Teacher",emp:"Alpine school district t"},
+  {type:"Individuals",name:"Andrew M.",amt:1.25,date:"2026-10-15",city:"St. Louis",state:"MO",occ:"Computer Scientist",emp:"Accenture"},
+  {type:"Individuals",name:"Caroline F.",amt:20.00,date:"2026-10-15",city:"Saratoga Springs",state:"UT",occ:"Paraprofessional",emp:"School district"},
+  {type:"Individuals",name:"David B.",amt:150.00,date:"2026-10-14",city:"Lehi",state:"UT",occ:"Software Engineer",emp:"Cornerstone Building Brands"},
+  {type:"Individuals",name:"Max G.",amt:5.00,date:"2026-10-14",city:"Salt Lake City",state:"UT",occ:"Student",emp:"Salt Lake Community College"},
+  {type:"Individuals",name:"Ron M.",amt:25.00,date:"2026-10-14",city:"Arlington",state:"VA",occ:"Political & PAC Manager",emp:"Center for Freethought Equality"},
+  {type:"Individuals",name:"Tatum W.",amt:50.00,date:"2026-10-13",city:"Las Vegas",state:"NV",occ:"Paralegal",emp:"Law Firm"},
+  {type:"Individuals",name:"Hannah B.",amt:10.00,date:"2026-10-11",city:"Lexington",state:"KY",occ:"Teaching Assistant",emp:"University of Kentucky"},
+  {type:"Individuals",name:"Elijah J.",amt:5.00,date:"2026-10-10",city:"Cedar Hills",state:"UT",occ:"Hospitality",emp:"Woodbury Corporation"},
+  {type:"Individuals",name:"David Z.",amt:100.00,date:"2026-10-09",city:"Springville",state:"UT",occ:"Attorney",emp:"Self"},
+  {type:"Party Related",name:"Stonewall Dems",amt:100.00,date:"2026-10-07",city:"Salt Lake City",state:"UT",occ:"",emp:""},
+  {type:"Individuals",name:"Xarissa M.",amt:50.00,date:"2026-10-06",city:"Mesa",state:"AZ",occ:"Sales Manager",emp:"Precision Concrete Cutting"},
+  {type:"Individuals",name:"Aubrey J.",amt:5.00,date:"2026-10-04",city:"Lehi",state:"UT",occ:"Event/Volunteer Coordinator",emp:"Community Action Services and Food Bank"},
+  {type:"Individuals",name:"Sandi G.",amt:50.00,date:"2026-10-03",city:"Gilbert",state:"AZ",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Elissa S.",amt:50.00,date:"2026-10-01",city:"Provo",state:"UT",occ:"Disability Application Specialist",emp:"Trajector Disability"},
+  {type:"Individuals",name:"Lauren S.",amt:15.00,date:"2026-10-01",city:"Salt Lake City",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Maddison T.",amt:5.00,date:"2026-10-01",city:"Claremont",state:"CA",occ:"Student",emp:"Claremont Graduate University"},
+  {type:"Individuals",name:"Luke M.",amt:10.00,date:"2026-10-01",city:"Midvale",state:"UT",occ:"Project Manager",emp:"Boostability"},
+  {type:"Self",name:"David Chappell",amt:1000.00,date:"2026-10-01",city:"",state:"",occ:"Candidate",emp:""},
+  {type:"Individuals",name:"Heather S.",amt:500.00,date:"2026-09-30",city:"Logan",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Christina H.",amt:5.00,date:"2026-09-30",city:"Lehi",state:"UT",occ:"Office manager",emp:"Two Leaves Midwifery"},
+  {type:"Individuals",name:"Emma S.",amt:15.00,date:"2026-09-30",city:"Provo",state:"UT",occ:"Captioner",emp:"Rev"},
+  {type:"Individuals",name:"Sawyer H.",amt:20.00,date:"2026-09-30",city:"Spanish Fork",state:"UT",occ:"Bookkeeper",emp:"Macey's"},
+  {type:"Individuals",name:"Summer W.",amt:75.00,date:"2026-09-30",city:"Orem",state:"UT",occ:"Student Engineer",emp:"FamilySearch"},
+  {type:"Individuals",name:"Bryan Gu.",amt:50.00,date:"2026-09-30",city:"Provo",state:"UT",occ:"software engineer",emp:"redcone development"},
+  {type:"Individuals",name:"Abigail H.",amt:25.00,date:"2026-09-30",city:"Lehi",state:"UT",occ:"Program Manager",emp:"Junior Achievement"},
+  {type:"Individuals",name:"Samantha C.",amt:200.00,date:"2026-09-30",city:"Park City",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Nate B.",amt:500.00,date:"2026-09-30",city:"",state:"",occ:"",emp:""},
+  {type:"Non-corporate PAC",name:"Planned Parenthood Action Council",amt:250.00,date:"2026-09-28",city:"Salt Lake City",state:"UT",occ:"",emp:""},
+  {type:"Individuals",name:"Harold M.",amt:100.00,date:"2026-09-27",city:"Provo",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Joseph F.",amt:100.00,date:"2026-09-27",city:"Salt Lake City",state:"UT",occ:"Treasurer",emp:"Salt Lake County Democratic Progressive Caucus"},
+  {type:"Individuals",name:"Jeannie S.",amt:50.00,date:"2026-09-27",city:"Salt Lake City",state:"UT",occ:"legal sec",emp:"slc corp"},
+  {type:"Individuals",name:"Brian B.",amt:20.00,date:"2026-09-27",city:"Murrieta",state:"CA",occ:"DSP",emp:"Rise services"},
+  {type:"Individuals",name:"Summer W.",amt:100.00,date:"2026-09-27",city:"Orem",state:"UT",occ:"Software Developer",emp:"Solventum"},
+  {type:"Individuals",name:"James S.",amt:40.00,date:"2026-09-26",city:"Provo",state:"UT",occ:"Biologist",emp:"University"},
+  {type:"Individuals",name:"Catherine T.",amt:3.12,date:"2026-09-25",city:"Salt Lake City",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Kate G.",amt:4.00,date:"2026-09-25",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Mya E.",amt:5.00,date:"2026-09-25",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Eddie K.",amt:250.00,date:"2026-09-25",city:"Provo",state:"UT",occ:"",emp:""},
+  {type:"Individuals",name:"Christopher D.",amt:3.00,date:"2026-09-25",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Cassian M.",amt:10.00,date:"2026-09-25",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Sofie F.",amt:20.00,date:"2026-09-25",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Kawai T.",amt:10.00,date:"2026-09-25",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Chase A.",amt:10.00,date:"2026-09-25",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Luca J.",amt:10.00,date:"2026-09-25",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Hailee W.",amt:10.00,date:"2026-09-25",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Arri G.",amt:10.00,date:"2026-09-25",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Dallin C.",amt:7.00,date:"2026-09-25",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Spike A.",amt:5.00,date:"2026-09-25",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Aaron M.",amt:10.00,date:"2026-09-25",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Jacob Y.",amt:10.00,date:"2026-09-25",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Ethan C.",amt:10.00,date:"2026-09-25",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Meagan G.",amt:10.00,date:"2026-09-25",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Isabel W.",amt:10.00,date:"2026-09-25",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Qiya A.",amt:10.00,date:"2026-09-25",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Journey W.",amt:20.00,date:"2026-09-25",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Aggregate of Cash Donations, All Less than $50",amt:135.00,date:"2026-09-25",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Halee P.",amt:50.00,date:"2026-09-24",city:"Kyle",state:"TX",occ:"Executive Assistant",emp:"St. Edward's University"},
+  {type:"Individuals",name:"Jason L.",amt:3.12,date:"2026-09-24",city:"Richmond",state:"CA",occ:"Accountant",emp:"Rewst"},
+  {type:"Individuals",name:"Gautham I.",amt:31.25,date:"2026-09-24",city:"Redmond",state:"WA",occ:"Software Engineering Intern",emp:"Myriad Genetics"},
+  {type:"Individuals",name:"Joe C.",amt:1.12,date:"2026-09-24",city:"Rockville",state:"MD",occ:"utility analyst",emp:"New York State"},
+  {type:"Individuals",name:"Andrew R.",amt:50.00,date:"2026-09-22",city:"Salt Lake City",state:"UT",occ:"Interior designer",emp:"AE Urbia"},
+  {type:"Individuals",name:"Emma S.",amt:15.00,date:"2026-09-20",city:"Provo",state:"UT",occ:"Floral consultant",emp:"Rosie Rue"},
+  {type:"Individuals",name:"Vijay R.",amt:5.00,date:"2026-09-20",city:"San Diego",state:"CA",occ:"IT",emp:"Federal Gov't"},
+  {type:"Individuals",name:"Haylee S.",amt:5.00,date:"2026-09-19",city:"Provo",state:"UT",occ:"Therapist",emp:"Sandstone Psychology"},
+  {type:"Individuals",name:"Sterling S.",amt:20.00,date:"2026-09-19",city:"Clarkdale",state:"AZ",occ:"Night Coach",emp:"Telos U, LLC"},
+  {type:"Individuals",name:"Sunny G.",amt:15.00,date:"2026-09-19",city:"Provo",state:"UT",occ:"Cashier/Clerk",emp:"South End Market"},
+  {type:"Individuals",name:"Luke B.",amt:10.00,date:"2026-09-18",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Joshua Gi.",amt:15.00,date:"2026-09-18",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Annie G.",amt:10.00,date:"2026-09-18",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Jonathan M.",amt:10.00,date:"2026-09-18",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Nicolas E.",amt:10.00,date:"2026-09-18",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Owen D.",amt:10.00,date:"2026-09-18",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Maya M.",amt:30.00,date:"2026-09-18",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Elise W.",amt:5.00,date:"2026-09-18",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Irena Z.",amt:5.00,date:"2026-09-18",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Maria A.",amt:10.00,date:"2026-09-18",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Bryan Go.",amt:10.00,date:"2026-09-18",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Joshua Go.",amt:10.00,date:"2026-09-18",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Emilee I.",amt:20.00,date:"2026-09-18",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Greym B.",amt:10.00,date:"2026-09-18",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Haylee B.",amt:10.00,date:"2026-09-18",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Tennessee A.",amt:20.00,date:"2026-09-18",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Lacey P.",amt:10.00,date:"2026-09-18",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Unknown Donor",amt:15.00,date:"2026-09-18",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Andrew J.",amt:10.00,date:"2026-09-17",city:"Freedom",state:"WY",occ:"MA",emp:"Lotus Rheumatology"},
+  {type:"Party Related",name:"Utah County Democratic Party",amt:375.00,date:"2026-09-17",city:"Orem",state:"UT",occ:"",emp:""},
+  {type:"Individuals",name:"Elizabeth W.",amt:50.00,date:"2026-09-16",city:"West Valley City",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Elizabeth W.",amt:50.00,date:"2026-09-16",city:"West Valley City",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Marion P.",amt:10.00,date:"2026-09-16",city:"Lehi",state:"UT",occ:"Teacher",emp:"Alpine school district t"},
+  {type:"Individuals",name:"Doug N.",amt:100.00,date:"2026-09-15",city:"Cedar Hills",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Kena M.",amt:50.00,date:"2026-09-14",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Matthew A.",amt:100.00,date:"2026-09-13",city:"Cincinnati",state:"OH",occ:"Project Manager",emp:"Procter & Gamble"},
+  {type:"Individuals",name:"Barbra H.",amt:20.00,date:"2026-09-12",city:"Provo",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Party Related",name:"Utah Democratic Party",amt:99.00,date:"2026-09-12",city:"Salt Lake City",state:"UT",occ:"",emp:""},
+  {type:"Individuals",name:"Hannah B.",amt:10.00,date:"2026-09-11",city:"Lexington",state:"KY",occ:"Teaching Assistant",emp:"University of Kentucky"},
+  {type:"Individuals",name:"Calvin M.",amt:200.00,date:"2026-09-10",city:"Provo",state:"UT",occ:"Account Analyst",emp:"Olson's Greenhouse"},
+  {type:"Individuals",name:"Elijah J.",amt:5.00,date:"2026-09-10",city:"Cedar Hills",state:"UT",occ:"Hospitality",emp:"Woodbury Corporation"},
+  {type:"Individuals",name:"Janaya W.",amt:50.00,date:"2026-09-09",city:"Provo",state:"UT",occ:"Cadastral Analyst",emp:"Recorder's Office"},
+  {type:"Individuals",name:"Charles T.",amt:50.00,date:"2026-09-08",city:"Salt Lake City",state:"UT",occ:"Regional Field Director",emp:"Utah Democratic Party"},
+  {type:"Individuals",name:"Austin G.",amt:20.00,date:"2026-09-08",city:"Provo",state:"UT",occ:"Hospital Chaplain",emp:"Intermountain Health"},
+  {type:"Individuals",name:"Xarissa M.",amt:50.00,date:"2026-09-08",city:"Mesa",state:"AZ",occ:"Sales Manager",emp:"Precision Concrete Cutting"},
+  {type:"Individuals",name:"Anders S.",amt:500.00,date:"2026-09-05",city:"Springville",state:"UT",occ:"Corp Dev",emp:"Novva"},
+  {type:"Individuals",name:"Austin G.",amt:20.00,date:"2026-09-05",city:"Provo",state:"UT",occ:"Hospital Chaplain",emp:"Intermountain Health"},
+  {type:"Individuals",name:"Ethan H.",amt:15.00,date:"2026-09-04",city:"Provo",state:"UT",occ:"Software Tester",emp:"Provenant"},
+  {type:"Individuals",name:"Aubrey J.",amt:5.00,date:"2026-09-04",city:"Lehi",state:"UT",occ:"Event/Volunteer Coordinator",emp:"Community Action Services and Food Bank"},
+  {type:"Individuals",name:"Sandi G.",amt:50.00,date:"2026-09-03",city:"Gilbert",state:"AZ",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Maddison T.",amt:5.00,date:"2026-09-01",city:"Claremont",state:"CA",occ:"Student",emp:"Claremont Graduate University"},
+  {type:"Individuals",name:"Luke M.",amt:10.00,date:"2026-09-01",city:"Midvale",state:"UT",occ:"Project Manager",emp:"Boostability"},
+  {type:"Individuals",name:"Megan C.",amt:10.00,date:"2026-08-30",city:"Provo",state:"UT",occ:"Broker Agent",emp:"Summit Creek Logistics"},
+  {type:"Individuals",name:"Summer W.",amt:100.00,date:"2026-08-27",city:"Orem",state:"UT",occ:"Software Developer",emp:"Solventum"},
+  {type:"Individuals",name:"Brian B.",amt:20.00,date:"2026-08-27",city:"Murrieta",state:"CA",occ:"DSP",emp:"Rise services"},
+  {type:"Individuals",name:"Anonymous Person #3",amt:38.00,date:"2026-08-27",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Sam K.",amt:3.00,date:"2026-08-23",city:"Provo",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Emma S.",amt:10.00,date:"2026-08-22",city:"Provo",state:"UT",occ:"Floral coordinator",emp:"Rosie Rue"},
+  {type:"Individuals",name:"Barbra H.",amt:500.00,date:"2026-08-22",city:"Provo",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Andrew R.",amt:50.00,date:"2026-08-22",city:"Salt Lake City",state:"UT",occ:"Interior designer",emp:"AE Urbia"},
+  {type:"Individuals",name:"Sterling S.",amt:20.00,date:"2026-08-21",city:"Clarkdale",state:"AZ",occ:"Night Coach",emp:"Telos U, LLC"},
+  {type:"Individuals",name:"Sunny G.",amt:15.00,date:"2026-08-19",city:"Provo",state:"UT",occ:"Cashier/Clerk",emp:"South End Market"},
+  {type:"Individuals",name:"Emma S.",amt:50.00,date:"2026-08-17",city:"Provo",state:"UT",occ:"Captioner",emp:"Rev"},
+  {type:"Individuals",name:"Emma S.",amt:50.00,date:"2026-08-17",city:"Provo",state:"UT",occ:"Floral Coordinator",emp:"Rosie Rue Floral Co."},
+  {type:"Individuals",name:"Andrew J.",amt:10.00,date:"2026-08-17",city:"Freedom",state:"WY",occ:"MA",emp:"Lotus Rheumatology"},
+  {type:"Party Related",name:"Women's Democratic Club of Utah",amt:100.00,date:"2026-08-17",city:"Salt Lake City",state:"UT",occ:"",emp:""},
+  {type:"Individuals",name:"Braden C.",amt:7.00,date:"2026-08-16",city:"Jersey City",state:"NJ",occ:"Attorney",emp:"Sills Cummis & Gross P.C."},
+  {type:"Individuals",name:"Marion P.",amt:10.00,date:"2026-08-16",city:"Lehi",state:"UT",occ:"Teacher",emp:"Alpine school district t"},
+  {type:"Individuals",name:"Megan H.",amt:250.00,date:"2026-08-15",city:"Oakland",state:"CA",occ:"Activist",emp:"Self"},
+  {type:"Individuals",name:"Braden C.",amt:3.00,date:"2026-08-14",city:"Jersey City",state:"NJ",occ:"Attorney",emp:"Sills Cummis & Gross P.C."},
+  {type:"Individuals",name:"Samuel T.",amt:1000.00,date:"2026-08-14",city:"Provo",state:"UT",occ:"",emp:""},
+  {type:"Individuals",name:"Hannah B.",amt:10.00,date:"2026-08-11",city:"Lexington",state:"KY",occ:"Teaching Assistant",emp:"University of Kentucky"},
+  {type:"Individuals",name:"Elijah J.",amt:5.00,date:"2026-08-10",city:"Cedar Hills",state:"UT",occ:"Hospitality",emp:"Woodbury Corporation"},
+  {type:"Individuals",name:"Matthew H.",amt:25.00,date:"2026-08-08",city:"Rockledge",state:"FL",occ:"Buyer",emp:"SpaceX"},
+  {type:"Individuals",name:"Matthew H.",amt:10.00,date:"2026-08-08",city:"Rockledge",state:"FL",occ:"Buyer",emp:"SpaceX"},
+  {type:"Individuals",name:"John Kael W.",amt:100.00,date:"2026-08-06",city:"Salt Lake City",state:"UT",occ:"Educator / writer",emp:"Marine Corps U / Knopf"},
+  {type:"Individuals",name:"Cynthia A.",amt:25.00,date:"2026-08-04",city:"Provo",state:"UT",occ:"Manager",emp:"Natures Sunshine"},
+  {type:"Individuals",name:"Aubrey J.",amt:5.00,date:"2026-08-04",city:"Lehi",state:"UT",occ:"Event/Volunteer Coordinator",emp:"Community Action Services and Food Bank"},
+  {type:"Individuals",name:"Sandi G.",amt:50.00,date:"2026-08-03",city:"Gilbert",state:"AZ",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Camilla W.",amt:10.00,date:"2026-08-03",city:"Provo",state:"UT",occ:"",emp:""},
+  {type:"Individuals",name:"Maddison T.",amt:5.00,date:"2026-08-01",city:"Claremont",state:"CA",occ:"Student",emp:"Claremont Graduate University"},
+  {type:"Individuals",name:"Luke M.",amt:10.00,date:"2026-08-01",city:"Midvale",state:"UT",occ:"Project Manager",emp:"Boostability"},
+  {type:"Individuals",name:"Val B.",amt:15.00,date:"2026-07-31",city:"Provo",state:"UT",occ:"Filmmaker",emp:"Self Employed"},
+  {type:"Individuals",name:"David B.",amt:100.00,date:"2026-07-30",city:"Lehi",state:"UT",occ:"Software Engineer",emp:"Cornerstone Building Brands"},
+  {type:"Self",name:"David Chappell",amt:200.47,date:"2026-07-28",city:"",state:"",occ:"Candidate",emp:""},
+  {type:"Individuals",name:"Summer W.",amt:100.00,date:"2026-07-27",city:"Orem",state:"UT",occ:"Software Developer",emp:"Solventum"},
+  {type:"Individuals",name:"Brian B.",amt:20.00,date:"2026-07-27",city:"Murrieta",state:"CA",occ:"DSP",emp:"Rise services"},
+  {type:"Individuals",name:"Braden C.",amt:5.00,date:"2026-07-26",city:"Jersey City",state:"NJ",occ:"Attorney",emp:"Sills Cummis & Gross P.C."},
+  {type:"Individuals",name:"Andrew R.",amt:50.00,date:"2026-07-22",city:"Salt Lake City",state:"UT",occ:"Interior designer",emp:"AE Urbia"},
+  {type:"Individuals",name:"Mike E.",amt:19.82,date:"2026-07-21",city:"Enon",state:"OH",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Brandon J.",amt:100.00,date:"2026-07-21",city:"Provo",state:"UT",occ:"Software Developer",emp:"TaxHawk"},
+  {type:"Individuals",name:"Sterling S.",amt:20.00,date:"2026-07-19",city:"Clarkdale",state:"AZ",occ:"Night Coach",emp:"Telos U, LLC"},
+  {type:"Individuals",name:"Sunny G.",amt:15.00,date:"2026-07-19",city:"Provo",state:"UT",occ:"Cashier/Clerk",emp:"South End Market"},
+  {type:"Individuals",name:"Marion P.",amt:10.00,date:"2026-07-16",city:"Lehi",state:"UT",occ:"Teacher",emp:"Alpine school district t"},
+  {type:"Individuals",name:"Jeffery J.",amt:100.00,date:"2026-07-13",city:"Salem",state:"OR",occ:"Planner",emp:"City of Salem, Oregon"},
+  {type:"Individuals",name:"Nate B.",amt:100.00,date:"2026-07-13",city:"Salt Lake City",state:"UT",occ:"Senator",emp:"Utah"},
+  {type:"Individuals",name:"Jamie J.",amt:20.00,date:"2026-07-13",city:"Orem",state:"UT",occ:"Office Manager",emp:"Silicon Signs"},
+  {type:"Individuals",name:"Savanah S.",amt:20.00,date:"2026-07-12",city:"Goshen",state:"UT",occ:"artist",emp:"Savanah Seamons"},
+  {type:"Individuals",name:"Elizabeth T.",amt:50.00,date:"2026-07-11",city:"Springville",state:"UT",occ:"Teacher",emp:"Provo school district"},
+  {type:"Individuals",name:"Celeste K.",amt:50.00,date:"2026-07-11",city:"Provo",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Hannah B.",amt:10.00,date:"2026-07-11",city:"Lexington",state:"KY",occ:"Teaching Assistant",emp:"University of Kentucky"},
+  {type:"Individuals",name:"Jade V.",amt:1.25,date:"2026-07-11",city:"Salt Lake City",state:"UT",occ:"Exec Dir",emp:"UDP"},
+  {type:"Individuals",name:"Doug N.",amt:75.00,date:"2026-07-11",city:"Cedar Hills",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Logan R.",amt:100.00,date:"2026-07-10",city:"Provo",state:"UT",occ:"Data Analyst",emp:"CXperts"},
+  {type:"Individuals",name:"Charles B.",amt:100.00,date:"2026-07-10",city:"Orem",state:"UT",occ:"CEO",emp:"BitStream"},
+  {type:"Individuals",name:"Luke M.",amt:50.00,date:"2026-07-10",city:"Midvale",state:"UT",occ:"Project Manager",emp:"Boostability"},
+  {type:"Individuals",name:"Ezra K.",amt:25.00,date:"2026-07-10",city:"Provo",state:"UT",occ:"Transcriptionist",emp:"Scripture Central"},
+  {type:"Individuals",name:"Jade V.",amt:10.00,date:"2026-07-10",city:"Salt Lake City",state:"UT",occ:"Executive Director",emp:"Utah Democratic Party"},
+  {type:"Individuals",name:"Emma S.",amt:40.00,date:"2026-07-10",city:"Provo",state:"UT",occ:"Floral coordinator",emp:"Rosie Rue"},
+  {type:"Individuals",name:"Quincy H.",amt:50.00,date:"2026-07-10",city:"Provo",state:"UT",occ:"Owner",emp:"Thrift Rx"},
+  {type:"Individuals",name:"Thomas H.",amt:5.00,date:"2026-07-10",city:"Cottonwood Heights",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Elijah J.",amt:5.00,date:"2026-07-10",city:"Cedar Hills",state:"UT",occ:"Hospitality",emp:"Woodbury Corporation"},
+  {type:"Individuals",name:"Dorianne W.",amt:5.00,date:"2026-07-09",city:"Mapleton",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Bryan Gu.",amt:200.00,date:"2026-07-08",city:"Provo",state:"UT",occ:"Software Developer",emp:"N/A"},
+  {type:"Individuals",name:"Todd M.",amt:50.00,date:"2026-07-06",city:"Provo",state:"UT",occ:"Consultant",emp:"Intermountain Health"},
+  {type:"Individuals",name:"Xarissa M.",amt:50.00,date:"2026-07-06",city:"Mesa",state:"AZ",occ:"Sales Manager",emp:"Precision Concrete Cutting"},
+  {type:"Individuals",name:"Caroline J.",amt:25.00,date:"2026-07-05",city:"Provo",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Aubrey J.",amt:5.00,date:"2026-07-04",city:"Lehi",state:"UT",occ:"Event/Volunteer Coordinator",emp:"Community Action Services and Food Bank"},
+  {type:"Individuals",name:"Sandi G.",amt:50.00,date:"2026-07-03",city:"Gilbert",state:"AZ",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Daniel T.",amt:25.00,date:"2026-07-03",city:"",state:"",occ:"",emp:""},
+  {type:"Unions",name:"International Brotherhood of Electrical Workers",amt:1000.00,date:"2026-07-03",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Luke M.",amt:10.00,date:"2026-07-01",city:"Midvale",state:"UT",occ:"Project Manager",emp:"Boostability"},
+  {type:"Individuals",name:"Rachel V.",amt:20.00,date:"2026-07-01",city:"St.Paul",state:"OR",occ:"student",emp:"Rocky Mountain University of Health Professions"},
+  {type:"Individuals",name:"Maddison T.",amt:5.00,date:"2026-07-01",city:"Claremont",state:"CA",occ:"Student",emp:"Claremont Graduate University"},
+  {type:"Individuals",name:"Elizabeth T.",amt:50.00,date:"2026-06-30",city:"Springville",state:"UT",occ:"Teacher",emp:"Provo school district"},
+  {type:"Individuals",name:"Susan K.",amt:10.00,date:"2026-06-30",city:"Provo",state:"UT",occ:"Artist",emp:"UVU"},
+  {type:"Individuals",name:"Laura L.",amt:100.00,date:"2026-06-30",city:"Provo",state:"UT",occ:"UX Designer",emp:"Philo Ventures"},
+  {type:"Individuals",name:"Meg V.",amt:10.00,date:"2026-06-30",city:"Provo",state:"UT",occ:"Registered Nurse",emp:"Intermountain Health"},
+  {type:"Individuals",name:"Paul D.",amt:25.00,date:"2026-06-28",city:"Spanish Fork",state:"UT",occ:"Senior Storage Engineer",emp:"Adobe"},
+  {type:"Individuals",name:"Ryan R.",amt:15.00,date:"2026-06-27",city:"Griffin",state:"GA",occ:"Optician",emp:"Essilor Luxotica"},
+  {type:"Individuals",name:"Summer W.",amt:100.00,date:"2026-06-27",city:"Orem",state:"UT",occ:"Software Developer",emp:"Solventum"},
+  {type:"Individuals",name:"Peter J.",amt:24.00,date:"2026-06-27",city:"Bountiful",state:"UT",occ:"Guest service agent",emp:"Goldman Sachs"},
+  {type:"Individuals",name:"Donovan W.",amt:20.00,date:"2026-06-27",city:"Woodland Hills",state:"UT",occ:"Firefighter",emp:"West valley city."},
+  {type:"Individuals",name:"Paul W.",amt:100.00,date:"2026-06-27",city:"Orem",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Judith W.",amt:200.00,date:"2026-06-27",city:"Orem",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Brian B.",amt:20.00,date:"2026-06-27",city:"Murrieta",state:"CA",occ:"DSP",emp:"Rise services"},
+  {type:"Individuals",name:"Brandon D.",amt:20.00,date:"2026-06-24",city:"Springville",state:"UT",occ:"Sr Client Success Manager",emp:"VisualDx"},
+  {type:"Individuals",name:"Camille L.",amt:5.00,date:"2026-06-24",city:"Provo",state:"UT",occ:"Laboratory assistant",emp:"IHC"},
+  {type:"Individuals",name:"Andrew R.",amt:50.00,date:"2026-06-22",city:"Salt Lake City",state:"UT",occ:"Interior designer",emp:"AE Urbia"},
+  {type:"Non-corporate PAC",name:"Ignite Utah",amt:2500.00,date:"2026-06-22",city:"Salt Lake City",state:"UT",occ:"",emp:""},
+  {type:"Individuals",name:"Nathan M.",amt:10.00,date:"2026-06-20",city:"Springville",state:"UT",occ:"Draftsman",emp:"YESCO"},
+  {type:"Individuals",name:"Sunny G.",amt:15.00,date:"2026-06-19",city:"Provo",state:"UT",occ:"Cashier/Clerk",emp:"South End Market"},
+  {type:"Individuals",name:"Sterling S.",amt:20.00,date:"2026-06-19",city:"Clarkdale",state:"AZ",occ:"Night Coach",emp:"Telos U, LLC"},
+  {type:"Individuals",name:"Carolee W.",amt:15.00,date:"2026-06-17",city:"Provo",state:"UT",occ:"Product specialist",emp:"Energy workers medical services"},
+  {type:"Individuals",name:"Andrew J.",amt:10.00,date:"2026-06-17",city:"Freedom",state:"WY",occ:"MA",emp:"Lotus Rheumatology"},
+  {type:"Individuals",name:"Marion P.",amt:10.00,date:"2026-06-16",city:"Lehi",state:"UT",occ:"Teacher",emp:"Alpine school district t"},
+  {type:"Individuals",name:"Jamie J.",amt:20.00,date:"2026-06-13",city:"Orem",state:"UT",occ:"Office Manager",emp:"Silicon Signs"},
+  {type:"Individuals",name:"Kent U.",amt:900.00,date:"2026-06-12",city:"Castle Valley",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Hannah B.",amt:10.00,date:"2026-06-11",city:"Lexington",state:"KY",occ:"Teaching Assistant",emp:"University of Kentucky"},
+  {type:"Individuals",name:"Halee P.",amt:100.00,date:"2026-06-10",city:"Kyle",state:"TX",occ:"Executive Assistant",emp:"St. Edward's University"},
+  {type:"Individuals",name:"Elijah J.",amt:5.00,date:"2026-06-10",city:"Cedar Hills",state:"UT",occ:"Hospitality",emp:"Woodbury Corporation"},
+  {type:"Individuals",name:"Xarissa M.",amt:50.00,date:"2026-06-06",city:"Mesa",state:"AZ",occ:"Sales Manager",emp:"Precision Concrete Cutting"},
+  {type:"Individuals",name:"Rachel C.",amt:100.00,date:"2026-06-04",city:"Provo",state:"UT",occ:"Data engineer",emp:"AWS"},
+  {type:"Individuals",name:"Aubrey J.",amt:5.00,date:"2026-06-04",city:"Lehi",state:"UT",occ:"Event/Volunteer Coordinator",emp:"Community Action Services and Food Bank"},
+  {type:"Individuals",name:"Patrick F.",amt:500.00,date:"2026-06-03",city:"Salt Lake City",state:"UT",occ:"Not employed",emp:"Not employed"},
+  {type:"Individuals",name:"Sandi G.",amt:50.00,date:"2026-06-03",city:"Gilbert",state:"AZ",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Leonardo C.",amt:15.00,date:"2026-06-02",city:"Huntington Beach",state:"CA",occ:"Server",emp:"Fogo De Chao"},
+  {type:"Individuals",name:"Emma S.",amt:20.00,date:"2026-06-01",city:"Provo",state:"UT",occ:"Floral consultant",emp:"Rosie Rue"},
+  {type:"Individuals",name:"Rachel V.",amt:20.00,date:"2026-06-01",city:"St.Paul",state:"OR",occ:"student",emp:"Rocky Mountain University of Health Professions"},
+  {type:"Individuals",name:"Maddison T.",amt:5.00,date:"2026-06-01",city:"Claremont",state:"CA",occ:"Student",emp:"Claremont Graduate University"},
+  {type:"Individuals",name:"Savanah S.",amt:25.00,date:"2026-06-01",city:"Goshen",state:"UT",occ:"artist",emp:"Savanah Seamons"},
+  {type:"Individuals",name:"Mary Astrid T.",amt:100.00,date:"2026-05-29",city:"Provo",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Bailey G.",amt:50.00,date:"2026-05-28",city:"Provo",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Emily B.",amt:20.00,date:"2026-05-23",city:"Provo",state:"UT",occ:"Technical",emp:"Writer"},
+  {type:"Unions",name:"UA Local 140 Political Education Committee",amt:500.00,date:"2026-05-23",city:"Salt Lake City",state:"UT",occ:"",emp:""},
+  {type:"Individuals",name:"Andrew R.",amt:50.00,date:"2026-05-22",city:"Salt Lake City",state:"UT",occ:"Interior designer",emp:"AE Urbia"},
+  {type:"Individuals",name:"Sterling S.",amt:20.00,date:"2026-05-21",city:"Clarkdale",state:"AZ",occ:"Night Coach",emp:"Telos U, LLC"},
+  {type:"Individuals",name:"Sunny G.",amt:15.00,date:"2026-05-19",city:"Provo",state:"UT",occ:"Cashier/Clerk",emp:"South End Market"},
+  {type:"Individuals",name:"Andrew J.",amt:10.00,date:"2026-05-17",city:"Freedom",state:"WY",occ:"MA",emp:"Lotus Rheumatology"},
+  {type:"Individuals",name:"Savanah S.",amt:200.00,date:"2026-05-16",city:"Provo",state:"UT",occ:"Doula",emp:"Savanah Seamons"},
+  {type:"Individuals",name:"Marion P.",amt:10.00,date:"2026-05-16",city:"Lehi",state:"UT",occ:"Teacher",emp:"Alpine school district t"},
+  {type:"Individuals",name:"Jamie J.",amt:20.00,date:"2026-05-13",city:"Orem",state:"UT",occ:"Office Manager",emp:"Silicon Signs"},
+  {type:"Individuals",name:"Hannah B.",amt:10.00,date:"2026-05-11",city:"Lexington",state:"KY",occ:"Teaching Assistant",emp:"University of Kentucky"},
+  {type:"Individuals",name:"Elijah J.",amt:5.00,date:"2026-05-10",city:"Cedar Hills",state:"UT",occ:"Hospitality",emp:"Woodbury Corporation"},
+  {type:"Individuals",name:"Savanah S.",amt:50.00,date:"2026-05-09",city:"Goshen",state:"UT",occ:"artist",emp:"Savanah Seamons"},
+  {type:"Individuals",name:"Rebecca R.",amt:20.00,date:"2026-05-09",city:"San Antonio",state:"TX",occ:"Engineer",emp:"Lockheed Martin"},
+  {type:"Individuals",name:"Melanie L.",amt:110.00,date:"2026-05-09",city:"Provo",state:"UT",occ:"Direct Care Staff",emp:"YHA"},
+  {type:"Individuals",name:"Sara W.",amt:200.00,date:"2026-05-09",city:"Holladay",state:"UT",occ:"Metal fabrication",emp:"Sara Woods"},
+  {type:"Individuals",name:"Blake W.",amt:6.00,date:"2026-05-09",city:"New York",state:"NY",occ:"Singer",emp:"Self-employed"},
+  {type:"Individuals",name:"Xarissa M.",amt:50.00,date:"2026-05-06",city:"Mesa",state:"AZ",occ:"Sales Manager",emp:"Precision Concrete Cutting"},
+  {type:"Individuals",name:"Daniel McI.",amt:20.00,date:"2026-05-04",city:"Provo",state:"UT",occ:"TC Supervisor",emp:"BYU"},
+  {type:"Individuals",name:"Aubrey J.",amt:5.00,date:"2026-05-04",city:"Lehi",state:"UT",occ:"Event/Volunteer Coordinator",emp:"Community Action Services and Food Bank"},
+  {type:"Individuals",name:"Meg V.",amt:25.00,date:"2026-05-04",city:"Provo",state:"UT",occ:"Registered Nurse",emp:"Intermountain Healthcare"},
+  {type:"Individuals",name:"Sandi G.",amt:50.00,date:"2026-05-03",city:"Gilbert",state:"AZ",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Leonardo C.",amt:15.00,date:"2026-05-02",city:"Huntington Beach",state:"CA",occ:"Server",emp:"Fogo De Chao"},
+  {type:"Individuals",name:"Ezra K.",amt:50.00,date:"2026-05-01",city:"Provo",state:"UT",occ:"Archivist",emp:"Scripture Central Foundation"},
+  {type:"Individuals",name:"Maddison T.",amt:5.00,date:"2026-05-01",city:"Claremont",state:"CA",occ:"Student",emp:"Claremont Graduate University"},
+  {type:"Individuals",name:"Rachel V.",amt:20.00,date:"2026-05-01",city:"St. Paul",state:"OR",occ:"student",emp:"Rocky Mountain University of Health Professions"},
+  {type:"Individuals",name:"Ethan S.",amt:5.00,date:"2026-04-29",city:"Provo",state:"UT",occ:"Teacher",emp:"American Heritage School"},
+  {type:"Individuals",name:"Anonymous Person #2",amt:20.00,date:"2026-04-29",city:"",state:"",occ:"",emp:""},
+  {type:"Individuals",name:"Susan A.",amt:50.00,date:"2026-04-27",city:"Riverton",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Jessica S.",amt:100.00,date:"2026-04-27",city:"Mesa",state:"AZ",occ:"Dentist",emp:"Self"},
+  {type:"Individuals",name:"Haley B.",amt:25.00,date:"2026-04-25",city:"Orem",state:"UT",occ:"Engineer",emp:"Firm"},
+  {type:"Individuals",name:"Andrew R.",amt:50.00,date:"2026-04-22",city:"Salt Lake City",state:"UT",occ:"Interior designer",emp:"AE Urbia"},
+  {type:"Self",name:"David Chappell",amt:500.00,date:"2026-04-19",city:"",state:"",occ:"Candidate",emp:""},
+  {type:"Individuals",name:"Sunny G.",amt:15.00,date:"2026-04-19",city:"Provo",state:"UT",occ:"Cashier",emp:"South End Market"},
+  {type:"Individuals",name:"Sterling S.",amt:20.00,date:"2026-04-19",city:"Clarkdale",state:"AZ",occ:"Night Coach",emp:"Telos U, LLC"},
+  {type:"Individuals",name:"Jacob Y.",amt:50.00,date:"2026-04-18",city:"Provo",state:"UT",occ:"Deli Clerk",emp:"Associate Food Stores"},
+  {type:"Individuals",name:"Taylor E.",amt:25.00,date:"2026-04-18",city:"Carrollton",state:"TX",occ:"Teacher",emp:"Carrollton Farmer's Branch ISD"},
+  {type:"Individuals",name:"Olivia M.",amt:10.00,date:"2026-04-17",city:"Temple",state:"TX",occ:"Student",emp:"Baylor College of Medicine"},
+  {type:"Individuals",name:"Andrew J.",amt:10.00,date:"2026-04-17",city:"Freedom",state:"WY",occ:"MA",emp:"Lotus Rheumatology"},
+  {type:"Individuals",name:"Kylie H.",amt:12.00,date:"2026-04-17",city:"Orem",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Hayden H.",amt:100.00,date:"2026-04-16",city:"Cedar Hills",state:"UT",occ:"Faculty",emp:"Skagit Valley College"},
+  {type:"Individuals",name:"Marion P.",amt:10.00,date:"2026-04-16",city:"Lehi",state:"UT",occ:"Teacher",emp:"Alpine School District"},
+  {type:"Individuals",name:"Jamie J.",amt:20.00,date:"2026-04-13",city:"Orem",state:"UT",occ:"Office Manager",emp:"Silicon Signs"},
+  {type:"Individuals",name:"Hannah B.",amt:10.00,date:"2026-04-11",city:"Lexington",state:"KY",occ:"Teacher",emp:"University of Kentucky"},
+  {type:"Individuals",name:"Blake W.",amt:6.00,date:"2026-04-11",city:"New York",state:"NY",occ:"Singer",emp:"Self Employed"},
+  {type:"Individuals",name:"Matthew E.",amt:100.00,date:"2026-04-10",city:"Washington",state:"DC",occ:"Political Consultant",emp:"76 Words"},
+  {type:"Individuals",name:"Elijah J.",amt:5.00,date:"2026-04-10",city:"Cedar Hills",state:"UT",occ:"Hospitality",emp:"Woodbury Corporation"},
+  {type:"Individuals",name:"Xarissa M.",amt:50.00,date:"2026-04-06",city:"Mesa",state:"AZ",occ:"Sales Manager",emp:"Precision Concrete Cutting"},
+  {type:"Individuals",name:"Sandi G.",amt:50.00,date:"2026-04-05",city:"Gilbert",state:"AZ",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Aubrey J.",amt:5.00,date:"2026-04-04",city:"Lehi",state:"UT",occ:"Volunteer Coordinator",emp:"Community Action Services and Food Bank"},
+  {type:"Individuals",name:"Cynthia R.",amt:25.00,date:"2026-04-02",city:"Springville",state:"UT",occ:"Registered Dietitian",emp:"Pentec Health"},
+  {type:"Individuals",name:"Brynn W.",amt:25.00,date:"2026-04-02",city:"Ann Arbor",state:"MI",occ:"Student",emp:"University of Michigan"},
+  {type:"Individuals",name:"Madison W.",amt:30.00,date:"2026-04-02",city:"San Diego",state:"CA",occ:"Communications",emp:"Qualcomm"},
+  {type:"Individuals",name:"Ellie H.",amt:10.00,date:"2026-04-01",city:"Bountiful",state:"UT",occ:"Content Manager",emp:"Pattern"},
+  {type:"Individuals",name:"Rachel V.",amt:20.00,date:"2026-04-01",city:"St.Paul",state:"OR",occ:"Student",emp:"Rocky Mountain University of Health Professions"},
+  {type:"Individuals",name:"Maddison T.",amt:5.00,date:"2026-04-01",city:"Claremont",state:"CA",occ:"Student",emp:"Claremont Graduate University"},
+  {type:"Individuals",name:"Summer W.",amt:25.00,date:"2026-04-01",city:"Orem",state:"UT",occ:"Engineer",emp:"Solventum"},
+  {type:"Individuals",name:"Kristiona L.",amt:20.00,date:"2026-04-01",city:"Phoenix",state:"AZ",occ:"Rules Analyst",emp:"State of Arizona"},
+  {type:"Individuals",name:"Evynn B.",amt:25.00,date:"2026-03-30",city:"Pittsboro",state:"NC",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Jeffrey W.",amt:25.00,date:"2026-03-30",city:"Salt Lake City",state:"UT",occ:"Project Management",emp:"bioMérieux"},
+  {type:"Individuals",name:"Julianna M.",amt:25.00,date:"2026-03-30",city:"Mesa",state:"AZ",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Katie N.",amt:50.00,date:"2026-03-30",city:"Provo",state:"UT",occ:"Supply Chain Consulting",emp:"Sunrise Technologies"},
+  {type:"Individuals",name:"Kindli B.",amt:50.00,date:"2026-03-30",city:"Mesa",state:"AZ",occ:"Teacher",emp:"Mesa Public Schools"},
+  {type:"Individuals",name:"John F.",amt:100.00,date:"2026-03-30",city:"Provo",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Abigail R.",amt:10.00,date:"2026-03-29",city:"Provo",state:"UT",occ:"Student",emp:"Not Employed"},
+  {type:"Individuals",name:"Emma S.",amt:20.00,date:"2026-03-29",city:"Provo",state:"UT",occ:"Floral Consultant",emp:"Rosie Rue"},
+  {type:"Individuals",name:"Connor G.",amt:20.00,date:"2026-03-28",city:"Fort Collins",state:"CO",occ:"Data Analyst",emp:"Brendle Group"},
+  {type:"Individuals",name:"Daniel F.",amt:20.00,date:"2026-03-28",city:"Provo",state:"UT",occ:"Paralegal",emp:"Mack & Associates"},
+  {type:"Individuals",name:"Matthew C.",amt:50.00,date:"2026-03-28",city:"Provo",state:"UT",occ:"Engineer",emp:"Lucid Software"},
+  {type:"Individuals",name:"Anonymous Person #1",amt:25.00,date:"2026-03-26",city:"",state:"",occ:"",emp:""},
+  {type:"Party Related",name:"Utah Democratic Party",amt:500.00,date:"2026-03-26",city:"Salt Lake City",state:"UT",occ:"",emp:""},
+  {type:"Individuals",name:"Rachel W.",amt:500.00,date:"2026-03-25",city:"Provo",state:"UT",occ:"Attorney",emp:"Wasatch Law"},
+  {type:"Individuals",name:"Andrew R.",amt:50.00,date:"2026-03-22",city:"Salt Lake City",state:"UT",occ:"Interior designer",emp:"AE Urbia"},
+  {type:"Individuals",name:"Chad C.",amt:25.00,date:"2026-03-21",city:"Farmington",state:"UT",occ:"Director",emp:"Utah Pride"},
+  {type:"Individuals",name:"Sydney H.",amt:30.00,date:"2026-03-20",city:"San Francisco",state:"CA",occ:"Student",emp:"PAU"},
+  {type:"Individuals",name:"Deanne S.",amt:1.78,date:"2026-03-19",city:"Springville",state:"UT",occ:"Teacher",emp:"Self Employed"},
+  {type:"Individuals",name:"Macey P.",amt:10.00,date:"2026-03-19",city:"Brooklyn",state:"NY",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Sunny G.",amt:15.00,date:"2026-03-19",city:"Provo",state:"UT",occ:"Cashier",emp:"South End Market"},
+  {type:"Individuals",name:"Sterling S.",amt:20.00,date:"2026-03-19",city:"Clarkdale",state:"AZ",occ:"Night Coach",emp:"Telos U, LLC"},
+  {type:"Individuals",name:"Melissa B.",amt:50.00,date:"2026-03-18",city:"Rancho Mirage",state:"CA",occ:"Landscape Inspector",emp:"Mosaic Consulting"},
+  {type:"Individuals",name:"Savanah P.",amt:15.00,date:"2026-03-17",city:"Brooklyn",state:"NY",occ:"",emp:""},
+  {type:"Individuals",name:"Judith H.",amt:20.00,date:"2026-03-17",city:"Spanish Fork",state:"UT",occ:"",emp:""},
+  {type:"Individuals",name:"Marion P.",amt:10.00,date:"2026-03-16",city:"Lehi",state:"UT",occ:"Teacher",emp:"Alpine school district"},
+  {type:"Individuals",name:"Orihah F.",amt:15.00,date:"2026-03-16",city:"Provo",state:"UT",occ:"",emp:""},
+  {type:"Individuals",name:"Amy J.",amt:150.00,date:"2026-03-15",city:"Pima",state:"AZ",occ:"Counselor",emp:"San Carlos Healthcare"},
+  {type:"Individuals",name:"Elizabeth H.",amt:20.00,date:"2026-03-13",city:"Dallas",state:"TX",occ:"Teacher",emp:"Mesquite ISD"},
+  {type:"Individuals",name:"Jamie J.",amt:20.00,date:"2026-03-13",city:"Orem",state:"UT",occ:"Office Manager",emp:"Silicon Signs"},
+  {type:"Individuals",name:"Laurel M.",amt:40.00,date:"2026-03-13",city:"Spanish Fork",state:"UT",occ:"Volunteer Coordinator",emp:"United Way of Utah County"},
+  {type:"Individuals",name:"Jacey T.",amt:50.00,date:"2026-03-13",city:"South Salt Lake",state:"UT",occ:"Therapist",emp:"Flourish Therapy"},
+  {type:"Individuals",name:"Grace P.",amt:20.00,date:"2026-03-12",city:"South Bend",state:"IN",occ:"Student",emp:"University of Notre Dame"},
+  {type:"Individuals",name:"Connell O.",amt:25.00,date:"2026-03-12",city:"Salt Lake City",state:"UT",occ:"Genealogist",emp:"Self Employed"},
+  {type:"Individuals",name:"Eryn W.",amt:50.00,date:"2026-03-12",city:"Provo",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Hannah B.",amt:10.00,date:"2026-03-11",city:"Lexington",state:"KY",occ:"Teaching Assistant",emp:"University of Kentucky"},
+  {type:"Individuals",name:"Elise G.",amt:15.00,date:"2026-03-11",city:"Tustin",state:"CA",occ:"Business Analyst",emp:"BYU"},
+  {type:"Individuals",name:"Elijah J.",amt:5.00,date:"2026-03-10",city:"Cedar Hills",state:"UT",occ:"Hospitality",emp:"Woodbury Corporation"},
+  {type:"Individuals",name:"Blake W.",amt:20.00,date:"2026-03-09",city:"New York",state:"NY",occ:"Singer",emp:"Self Employed"},
+  {type:"Individuals",name:"Savanah S.",amt:50.00,date:"2026-03-08",city:"Provo",state:"UT",occ:"Doula",emp:"Self Employed"},
+  {type:"Individuals",name:"Dallin W.",amt:25.00,date:"2026-03-07",city:"Phoenix",state:"AZ",occ:"Restaurant Worker",emp:"Five Guys"},
+  {type:"Individuals",name:"Patience S.",amt:25.00,date:"2026-03-07",city:"Goshen",state:"UT",occ:"Technician",emp:"Nebo"},
+  {type:"Individuals",name:"Xarissa M.",amt:50.00,date:"2026-03-06",city:"Mesa",state:"AZ",occ:"Sales Manager",emp:"Precision Concrete Cutting"},
+  {type:"Individuals",name:"Claire B.",amt:30.00,date:"2026-03-06",city:"Provo",state:"UT",occ:"",emp:""},
+  {type:"Individuals",name:"Brian K.",amt:250.00,date:"2026-03-05",city:"Salt Lake City",state:"UT",occ:"Attorney",emp:"Self Employed"},
+  {type:"Individuals",name:"Aubrey J.",amt:5.00,date:"2026-03-04",city:"Lehi",state:"UT",occ:"Volunteer Coordinator",emp:"Community Action Services and Food Bank"},
+  {type:"Individuals",name:"Sandi G.",amt:250.00,date:"2026-03-03",city:"Gilbert",state:"AZ",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Emma S.",amt:50.00,date:"2026-03-03",city:"Provo",state:"UT",occ:"Floral Coordinator",emp:"Rosie Rue Floral Co."},
+  {type:"Individuals",name:"Therese S.",amt:1.00,date:"2026-03-02",city:"Audubon",state:"PA",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Jade V.",amt:25.00,date:"2026-03-02",city:"Salt Lake City",state:"UT",occ:"Executive Director",emp:"Utah Democratic Party"},
+  {type:"Individuals",name:"Adam G.",amt:50.00,date:"2026-03-02",city:"Provo",state:"UT",occ:"",emp:""},
+  {type:"Individuals",name:"Meg V.",amt:30.00,date:"2026-03-01",city:"Provo",state:"UT",occ:"Registered Nurse",emp:"Intermountain Health"},
+  {type:"Individuals",name:"Tyler F.",amt:50.00,date:"2026-02-27",city:"Provo",state:"UT",occ:"Marketing",emp:"Self Employed"},
+  {type:"Individuals",name:"Doug N.",amt:100.00,date:"2026-02-27",city:"Cedar Hills",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Madeleine B.",amt:15.00,date:"2026-02-24",city:"Parker",state:"CO",occ:"Therapist",emp:"Madeline Bashaw"},
+  {type:"Party Related",name:"Women's Democratic Club of Utah",amt:100.00,date:"2026-02-24",city:"Salt Lake City",state:"UT",occ:"",emp:""},
+  {type:"Individuals",name:"Brent T.",amt:4.76,date:"2026-02-23",city:"Oakley",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Lesley R.",amt:4.76,date:"2026-02-19",city:"Kearny",state:"NJ",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Morgan P.",amt:50.00,date:"2026-02-15",city:"Asheville",state:"NC",occ:"Marketing",emp:"Aktiga"},
+  {type:"Individuals",name:"Julia S.",amt:200.00,date:"2026-02-14",city:"Salt Lake City",state:"UT",occ:"Researcher",emp:"College Pulse"},
+  {type:"Individuals",name:"Dayami P.",amt:20.00,date:"2026-02-10",city:"Provo",state:"UT",occ:"Custodian",emp:"Provo City School District"},
+  {type:"Individuals",name:"Elijah J.",amt:5.00,date:"2026-02-10",city:"Cedar Hills",state:"UT",occ:"Hospitality",emp:"Woodbury Corporation"},
+  {type:"Individuals",name:"Daniel McM.",amt:10.00,date:"2026-02-09",city:"Provo",state:"UT",occ:"Social Worker",emp:"Heritage Schools"},
+  {type:"Individuals",name:"Elijah J.",amt:5.59,date:"2026-02-09",city:"Cedar Hills",state:"UT",occ:"Hospitality",emp:"Woodbury Corporation"},
+  {type:"Individuals",name:"Jacqueline M.",amt:5.26,date:"2026-02-08",city:"Cedar City",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Mark M.",amt:20.00,date:"2026-02-07",city:"Springville",state:"UT",occ:"Database Administrator",emp:"BYU"},
+  {type:"Individuals",name:"Bella K.",amt:5.00,date:"2026-02-07",city:"Elk Ridge",state:"UT",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Orvin Lol W.",amt:20.00,date:"2026-02-07",city:"Gates Mills",state:"OH",occ:"Restaurant Worker",emp:"brick oven"},
+  {type:"Individuals",name:"Aaron L.",amt:30.00,date:"2026-02-07",city:"Pleasant Grove",state:"UT",occ:"Health Administration",emp:"BYU"},
+  {type:"Individuals",name:"Jeffery J.",amt:100.00,date:"2026-02-05",city:"Salem",state:"OR",occ:"Planner",emp:"City of Salem, Oregon"},
+  {type:"Individuals",name:"Hannah K.",amt:20.00,date:"2026-02-01",city:"American Fork",state:"UT",occ:"Accountant",emp:"Tanner"},
+  {type:"Individuals",name:"Halee P.",amt:20.00,date:"2026-02-01",city:"Kyle",state:"TX",occ:"Executive Assistant",emp:"St. Edward's University"},
+  {type:"Individuals",name:"Logan M.",amt:50.00,date:"2026-02-01",city:"Springville",state:"UT",occ:"Teacher",emp:"Edustaff"},
+  {type:"Individuals",name:"David R.",amt:100.00,date:"2026-01-31",city:"Provo",state:"UT",occ:"Engineer",emp:"Spring Health"},
+  {type:"Individuals",name:"Loye H.",amt:20.00,date:"2026-01-31",city:"Richland",state:"WA",occ:"Not Employed",emp:"Not Employed"},
+  {type:"Individuals",name:"Margaret P.",amt:5.00,date:"2026-01-31",city:"Provo",state:"UT",occ:"Student",emp:"BYU"},
+  {type:"Individuals",name:"Macey G.",amt:20.00,date:"2026-01-31",city:"Provo",state:"UT",occ:"Home Director",emp:"Encircle"},
+  {type:"Individuals",name:"Patience S.",amt:10.00,date:"2026-01-31",city:"Goshen",state:"UT",occ:"Technician",emp:"Nebo"},
+  {type:"Individuals",name:"Ezra K.",amt:25.00,date:"2026-01-30",city:"Provo",state:"UT",occ:"Transcriptionist",emp:"Scripture Central Foundation"},
+  {type:"Individuals",name:"Ella M.",amt:10.00,date:"2026-01-29",city:"Cullman",state:"AL",occ:"Restaurant Worker",emp:"Noodles & Company"},
+  {type:"Individuals",name:"Kaydon B.",amt:10.00,date:"2026-01-29",city:"Provo",state:"UT",occ:"Therapist",emp:"Wasatch Behavioral Health"},
+  {type:"Individuals",name:"Oscar S.",amt:10.00,date:"2026-01-28",city:"Provo",state:"UT",occ:"Teacher",emp:"Edustaff"},
+  {type:"Individuals",name:"David R.",amt:20.00,date:"2026-01-28",city:"Provo",state:"UT",occ:"Engineer",emp:"Spring Health"},
+  {type:"Individuals",name:"Sawyer H.",amt:20.00,date:"2026-01-27",city:"Spanish Fork",state:"UT",occ:"Customer Service",emp:"UTA"},
+  {type:"Individuals",name:"Meg V.",amt:25.00,date:"2026-01-27",city:"Provo",state:"UT",occ:"Registered Nurse",emp:"Intermountain Health"},
+  {type:"Self",name:"David Chappell",amt:1000.00,date:"2026-01-20",city:"",state:"",occ:"Candidate",emp:""},
+  {type:"Individuals",name:"Kalie W.",amt:10.86,date:"2026-01-09",city:"Vineyard",state:"UT",occ:"Senior Content Designer",emp:"Cvent"},
+  {type:"Individuals",name:"Elijah J.",amt:5.59,date:"2026-01-09",city:"Cedar Hills",state:"UT",occ:"Hospitality",emp:"Woodbury Corporation"},
+  {type:"Individuals",name:"Elijah J.",amt:5.59,date:"2025-12-09",city:"Cedar Hills",state:"UT",occ:"Hospitality",emp:"Woodbury Corporation"},
+  {type:"Individuals",name:"Caleb L.",amt:21.41,date:"2025-12-07",city:"Springville",state:"UT",occ:"Assembly",emp:"Best Aviation Products"},
+  {type:"Individuals",name:"Spencer B.",amt:37.22,date:"2025-12-01",city:"Morrisville",state:"NC",occ:"Factory Worker",emp:"Brightview Technologies"},
+  {type:"Individuals",name:"Rachel F.",amt:10.86,date:"2025-12-01",city:"Provo",state:"UT",occ:"Work Specialist",emp:"Scenic View Academy"},
+  {type:"Individuals",name:"Xarissa M.",amt:37.22,date:"2025-12-01",city:"Mesa",state:"AZ",occ:"Sales Manager",emp:"Precision Concrete Cutting"},
+  {type:"Individuals",name:"Riley H.",amt:10.86,date:"2025-11-25",city:"Provo",state:"UT",occ:"Caregiver",emp:"The Heritage Community"},
+  {type:"Individuals",name:"Zoe B.",amt:21.41,date:"2025-11-25",city:"Salt Lake City",state:"UT",occ:"Install coordinator",emp:"True Pros HVAC"},
+  {type:"Individuals",name:"Caleb L.",amt:26.68,date:"2025-11-21",city:"Springville",state:"UT",occ:"Assembly",emp:"Best Aviation Products"},
+  {type:"Individuals",name:"Courtney S.",amt:5.59,date:"2025-11-16",city:"Springville",state:"UT",occ:"Receptionist",emp:"Ruff House LLC"},
+  {type:"Individuals",name:"John L.",amt:5.59,date:"2025-11-16",city:"Mesa",state:"AZ",occ:"Restaurant Worker",emp:"Chickfila"},
+  {type:"Individuals",name:"David R.",amt:105.75,date:"2025-11-15",city:"Provo",state:"UT",occ:"Engineer",emp:"Spring Health"},
+  {type:"Individuals",name:"Luke W.",amt:10.86,date:"2025-11-11",city:"New haven",state:"CT",occ:"Student",emp:"Yale"},
+  {type:"Individuals",name:"Sydnie B.",amt:10.86,date:"2025-11-10",city:"Salem",state:"UT",occ:"Teacher",emp:"Ivy hall academy"},
+  {type:"Individuals",name:"Henry D.",amt:10.86,date:"2025-11-10",city:"Provo",state:"UT",occ:"Critical Care Technician",emp:"Intermountain Health"},
+  {type:"Individuals",name:"Anna K.",amt:10.86,date:"2025-11-10",city:"Eugene",state:"OR",occ:"Technical Research Analyst",emp:"MDRC"},
+  {type:"Individuals",name:"Danny B.",amt:10.86,date:"2025-11-10",city:"Riverton",state:"UT",occ:"Volunteer Coordinator",emp:"Volunteers of America, UT"},
+  {type:"Individuals",name:"Elijah J.",amt:5.59,date:"2025-11-09",city:"Cedar Hills",state:"UT",occ:"Hospitality",emp:"Woodbury Corporation"},
+  {type:"Individuals",name:"Arden C.",amt:15.00,date:"2025-11-08",city:"Provo",state:"UT",occ:"Dissection Assistant",emp:"Noorda College of Osteopathic Medicine"},
+  {type:"Individuals",name:"Andrew V.",amt:10.86,date:"2025-09-20",city:"Salt Lake City",state:"UT",occ:"Engineer",emp:"Clinical Trial Media"},
+  {type:"Individuals",name:"Casandria C.",amt:53.04,date:"2025-09-17",city:"American Fork",state:"UT",occ:"Library Director",emp:"American Fork City"},
+  {type:"Individuals",name:"Caleb L.",amt:26.68,date:"2025-09-12",city:"Springville",state:"UT",occ:"Assembly",emp:"Best Aviation Products"},
+  {type:"Individuals",name:"Rachel W.",amt:105.75,date:"2025-08-13",city:"Provo",state:"UT",occ:"Attorney",emp:"Wasatch Law"},
+  {type:"Individuals",name:"Cael C.",amt:5.59,date:"2025-08-02",city:"Orem",state:"UT",occ:"Barista",emp:"Redmond Cafe"},
+  {type:"Self",name:"David Chappell",amt:1299.53,date:"2025",city:"",state:"",occ:"Candidate",emp:""},
+];
+
+const STATE_NAMES={"AL":"Alabama","AZ":"Arizona","CA":"California","CO":"Colorado","CT":"Connecticut","DC":"Washington DC","GA":"Georgia","IN":"Indiana","KY":"Kentucky","MI":"Michigan","MO":"Missouri","NC":"North Carolina","NJ":"New Jersey","NY":"New York","OH":"Ohio","OR":"Oregon","PA":"Pennsylvania","TX":"Texas","UT":"Utah","WA":"Washington","WY":"Wyoming"};
+
+let activeTypes=new Set(TYPE_ORDER.filter(t=>!DEFAULT_HIDDEN.has(t)));
+let pieChart=null;
+let activeTab="overview";
+let locSort="amt";
+let occSort="amt";
+
+function fmtC(n){return"$"+n.toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:0});}
+// Undated rows are pending or not-yet-posted contributions from the current cycle.
+function rowYear(r){return r.date?r.date.slice(0,4):"2026";}
+const ALL_YEARS=[...new Set(RAW.map(rowYear))].sort();
+let activeYears=new Set(ALL_YEARS);
+function filteredC(){return RAW.filter(r=>activeTypes.has(r.type)&&activeYears.has(rowYear(r)));}
+
+function renderYearFilters(){
+  document.getElementById("year-filters").innerHTML=
+    ALL_YEARS.map(y=>`<button class="year-chip ${activeYears.has(y)?"on":""}" id="ychip-${y}" onclick="toggleYear('${y}')">${y}</button>`).join("")+
+    `<span class="divider-v"></span>
+     <button class="fchip ctrl" onclick="selectAllYears()">Show all</button>
+     <button class="fchip ctrl" onclick="selectNoYears()">Hide all</button>`;
+}
+function toggleYear(y){
+  if(activeYears.has(y))activeYears.delete(y);else activeYears.add(y);
+  document.getElementById("ychip-"+y).classList.toggle("on",activeYears.has(y));
+  renderC();
+}
+function selectAllYears(){activeYears=new Set(ALL_YEARS);ALL_YEARS.forEach(y=>document.getElementById("ychip-"+y).classList.add("on"));renderC();}
+function selectNoYears(){activeYears.clear();ALL_YEARS.forEach(y=>document.getElementById("ychip-"+y).classList.remove("on"));renderC();}
+
+function escAttr(s){return s.replace(/&/g,"&amp;").replace(/"/g,"&quot;");}
+let tipEl=null;
+function ensureTip(){
+  if(!tipEl){tipEl=document.createElement("div");tipEl.className="tip-pop";document.body.appendChild(tipEl);}
+  return tipEl;
+}
+function positionTip(evt){
+  const el=ensureTip();
+  const pad=14;
+  const rect=el.getBoundingClientRect();
+  let x=evt.clientX+pad, y=evt.clientY+pad;
+  if(x+rect.width>window.innerWidth-8) x=evt.clientX-rect.width-pad;
+  if(y+rect.height>window.innerHeight-8) y=evt.clientY-rect.height-pad;
+  el.style.left=x+"px";
+  el.style.top=y+"px";
+}
+function showTip(evt,raw){
+  const el=ensureTip();
+  const lines=raw.split("||");
+  el.innerHTML=lines.map(l=>`<div>${l}</div>`).join("");
+  el.classList.add("show");
+  positionTip(evt);
+}
+function hideTip(){if(tipEl)tipEl.classList.remove("show");}
+document.addEventListener("mouseover",e=>{const t=e.target.closest(".has-tip");if(t)showTip(e,t.getAttribute("data-tip"));});
+document.addEventListener("mousemove",e=>{if(e.target.closest(".has-tip"))positionTip(e);});
+document.addEventListener("mouseout",e=>{if(e.target.closest(".has-tip"))hideTip();});
+
+function renderTypeFilters(){
+  document.getElementById("type-filters").innerHTML=TYPE_ORDER.map(t=>{
+    const on=activeTypes.has(t);
+    const col=COLORS[t];
+    return`<button class="fchip ${on?"on":""}" style="${on?`background:${col};border-color:${col};`:""}" onclick="toggleType('${t}')">${t}</button>`;
+  }).join("");
+}
+
+function toggleType(t){
+  if(activeTypes.has(t)) activeTypes.delete(t); else activeTypes.add(t);
+  renderC();
+}
+function selectAll(){activeTypes=new Set(TYPE_ORDER);renderC();}
+function selectNone(){activeTypes=new Set();renderC();}
+
+function renderMetrics(){
+  const data=filteredC();
+  const total=data.reduce((s,r)=>s+r.amt,0);
+  const donors=new Set(data.map(r=>r.type==="Self"?"__self__":r.name)).size;
+  const perDonor={};
+  data.forEach(r=>{const k=r.type==="Self"?"__self__":r.name;perDonor[k]=(perDonor[k]||0)+r.amt;});
+  const pd=Object.values(perDonor).sort((a,b)=>a-b);
+  const median=pd.length?(pd.length%2?pd[(pd.length-1)/2]:(pd[pd.length/2-1]+pd[pd.length/2])/2):0;
+  const individualsTotal=data.filter(r=>r.type==="Individuals").reduce((s,r)=>s+r.amt,0);
+  const individualsPct=total>0?Math.round((individualsTotal/total)*100):0;
+  document.getElementById("metrics").innerHTML=`
+    <div class="met">
+      <p class="met-l">Total raised</p>
+      <p class="met-v" style="color:var(--green)">${fmtC(total)}</p>
+      <p class="met-s">${data.length} transactions</p>
+    </div>
+    <div class="met">
+      <p class="met-l">Unique donors</p>
+      <p class="met-v">${donors}</p>
+      <p class="met-s">${fmtC(total)} / ${donors} donors = ${fmtC(donors>0?total/donors:0)} average donation</p>
+    </div>
+    <div class="met">
+      <p class="met-l">Median donation</p>
+      <p class="met-v">${fmtC(median)}</p>
+      <p class="met-s">Per donor, all gifts combined</p>
+    </div>
+    <div class="met highlight">
+      <p class="met-l">% from Individuals</p>
+      <p class="met-v">${individualsPct}%</p>
+      <p class="met-s">${fmtC(individualsTotal)} total</p>
+    </div>`;
+}
+
+function renderPie(){
+  const data=filteredC();
+  const byCat={};
+  TYPE_ORDER.forEach(t=>{if(activeTypes.has(t))byCat[t]=0;});
+  data.forEach(r=>{byCat[r.type]=(byCat[r.type]||0)+r.amt;});
+  const cats=TYPE_ORDER.filter(c=>activeTypes.has(c));
+  const vals=cats.map(c=>byCat[c]||0);
+  const cols=cats.map(c=>COLORS[c]);
+  const total=vals.reduce((a,b)=>a+b,0);
+  document.getElementById("pie-legend").innerHTML=cats.map(c=>
+    `<span class="li"><span class="ld" style="background:${COLORS[c]}"></span>${c} — ${fmtC(byCat[c]||0)} ${total>0?`(${Math.round((byCat[c]||0)/total*100)}%)`:""}` +
+    `</span>`).join("");
+  if(pieChart){pieChart.destroy();pieChart=null;}
+  pieChart=new Chart(document.getElementById("pieC"),{
+    type:"doughnut",
+    data:{labels:cats,datasets:[{data:vals,backgroundColor:cols,borderWidth:3,borderColor:"#c8b99a",hoverOffset:6}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:"40%",plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{if(total<=0)return" $0";const p=Math.round(ctx.parsed/total*100);return` ${fmtC(ctx.parsed)} (${p}%)`;}}}}
+    }
+  });
+}
+
+function renderTop(){
+  const data=filteredC();
+  const byName={};const nameType={};
+  data.forEach(r=>{
+    byName[r.name]=(byName[r.name]||0)+r.amt;
+    nameType[r.name]=r.type;
+  });
+  const sorted=Object.entries(byName).sort((a,b)=>b[1]-a[1]).slice(0,30);
+  const max=sorted[0]?.[1]||1;
+  document.getElementById("top-list").innerHTML=sorted.length===0
+    ?`<p class="empty">No donors match the selected filters.</p>`
+    :sorted.map(([name,amt])=>{
+        const col=COLORS[nameType[name]]||"#888";
+        return`<div class="drow">
+          <div class="dname-block"><div class="dn">${name}</div></div>
+          <div class="dbw"><div class="db" style="width:${Math.round(amt/max*100)}%;background:${col}"></div></div>
+          <span class="da">${fmtC(amt)}</span>
+          <span class="dc" style="color:${col}">${nameType[name]}</span>
+        </div>`;
+      }).join("");
+}
+
+const ORG_TYPES=new Set(["Non-corporate PAC","Unions","Party Related"]);
+function renderLocation(){
+  const data=filteredC().filter(r=>r.state&&!ORG_TYPES.has(r.type));
+  const byState={};
+  data.forEach(r=>{
+    if(!r.state)return;
+    if(!byState[r.state])byState[r.state]={amt:0,donors:new Set(),txns:0};
+    byState[r.state].amt+=r.amt;
+    byState[r.state].donors.add(r.name);
+    byState[r.state].txns++;
+  });
+  const entries=Object.entries(byState).map(([s,v])=>({state:s,label:STATE_NAMES[s]||s,amt:v.amt,donors:v.donors.size,txns:v.txns}));
+  const sorted=entries.sort((a,b)=>locSort==="amt"?b.amt-a.amt:b.donors-a.donors);
+  const max=sorted[0]?.[locSort]||1;
+  ["amt","donors"].forEach(s=>{
+    const btn=document.getElementById(`loc-sort-${s}`);
+    if(btn){btn.style.background=locSort===s?"var(--brown)":"";btn.style.color=locSort===s?"#e8d8b8":"var(--brown)";btn.style.borderColor=locSort===s?"var(--brown)":"var(--border)";}
+  });
+  document.getElementById("location-list").innerHTML=sorted.map(r=>{
+    const isUT=r.state==="UT";
+    const barColor=isUT?"var(--green)":"var(--brown-mid)";
+    const val=locSort==="amt"?r.amt:r.donors;
+    return`<div class="bar-row">
+      <div class="bar-label" style="${isUT?"font-weight:700;color:var(--green-dark)":""}">${r.label}${isUT?' ⭐':''}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(val/max*100)}%;background:${barColor}"></div></div>
+      <div class="bar-val">${locSort==="amt"?fmtC(r.amt):r.donors}</div>
+      <div class="bar-count" style="color:var(--muted)">${locSort==="amt"?`${r.donors} donors`:`${fmtC(r.amt)}`}</div>
+    </div>`;
+  }).join("");
+}
+
+function categorizeOcc(occ){
+  if(!occ||occ.trim()==="")return"Unknown / Not Reported";
+  const o=occ.toLowerCase();
+  if(/\bstudent\b/.test(o))return"Students";
+  if(/\bretired\b/.test(o))return"Retired";
+  if(/\bnot employed\b/.test(o))return"Not Employed";
+  if(/senator|political|activist|treasurer|exec dir|executive director|field director/.test(o))return"Politics & Advocacy";
+  if(/attorney|lawyer|paralegal|legal/.test(o))return"Law";
+  if(/counselor|therapist|social worker|psychologist/.test(o))return"Mental Health & Social Work";
+  if(/\bnurse\b|physician|dentist|doula|caregiver|dietitian|direct care|medical assistant|^ma$|^dsp$|health admin|critical care|dissection|osteopathic|laboratory|optician|chaplain/.test(o))return"Healthcare";
+  if(/developer|software|database|data engineer|storage engineer|technical research|computer scientist|^it\b/.test(o))return"Tech";
+  if(/engineer|draftsman/.test(o))return"Engineering";
+  if(/teach|faculty|professor|instructor|tutor|educator|paraprofessional|coach|tc supervisor/.test(o))return"Education";
+  if(/analyst|researcher|work specialist|biologist|grant specialist/.test(o))return"Research & Analysis";
+  if(/writer|^technical$|content|communications|marketing|floral|artist|singer|design|creative|filmmaker|captioner|transcription|archivist|genealogist/.test(o))return"Creative Arts";
+  if(/volunteer coord|disability|nonprofit|community|united way|library|home director|planner/.test(o))return"Nonprofits & Public Service";
+  if(/cashier|clerk|assembly|factory|restaurant|server|barista|food|fabricat|mechanic|hvac|concrete|aviation|hospitality|receptionist|install coord|technician|custodian|customer service|guest service|firefighter|horticultur|landscape/.test(o))return"Trades & Service";
+  if(/accountant|bookkeeper|supply chain|manag|executive assistant|sales|director|\bceo\b|owner|corp dev|consultant|buyer|broker|product specialist/.test(o))return"Management & Business";
+  return"Other";
+}
+
+const OCC_ASSUMED={
+  "Kent U.":"Retired",
+  "Patrick F.":"Retired","Doug N.":"Retired","Harold M.":"Retired","Elizabeth W.":"Retired","Susan A.":"Retired",
+  "Kristin M.":"Retired","Theresa S.":"Retired","Thomas H.":"Retired","Caroline J.":"Retired","Julianna M.":"Retired",
+  "Jen C.":"Retired","Judith W.":"Retired","Paul W.":"Retired","Sandi G.":"Retired","Samantha C.":"Retired",
+  "Sam K.":"Students","Bailey G.":"Students","Kylie H.":"Students","Bella K.":"Students","Macey P.":"Students"
+};
+function renderOccupation(){
+  // Individuals only; each donor counts once, under their most recent reported occupation (RAW is newest first).
+  const data=filteredC().filter(r=>r.type==="Individuals");
+  const latestOcc={};
+  RAW.forEach(r=>{if(r.occ&&r.occ.trim()&&!(r.name in latestOcc))latestOcc[r.name]=r.occ.trim();});
+  const byCat={};
+  data.forEach(r=>{
+    const occ=latestOcc[r.name]||"";
+    let cat=OCC_ASSUMED[r.name]||categorizeOcc(occ);
+    const noOcc=cat==="Unknown / Not Reported";
+    if(noOcc)cat="Other";
+    r={...r,occ};
+    if(!byCat[cat])byCat[cat]={amt:0,donors:new Set(),examples:new Set(),noOcc:new Set()};
+    if(noOcc)byCat[cat].noOcc.add(r.name);
+    byCat[cat].amt+=r.amt;
+    byCat[cat].donors.add(r.name);
+    if(cat==="Other"&&r.occ&&r.occ.trim())byCat[cat].examples.add(r.occ.trim());
+  });
+  const entries=Object.entries(byCat).map(([c,v])=>({cat:c,amt:v.amt,donors:v.donors.size,examples:v.examples,noOcc:v.noOcc.size}));
+  // "Other" always goes last, whatever its size.
+  const sorted=entries.sort((a,b)=>(a.cat==="Other")-(b.cat==="Other")||(occSort==="amt"?b.amt-a.amt:b.donors-a.donors));
+  const max=Math.max(...sorted.map(e=>e[occSort]),1);
+  ["amt","donors"].forEach(s=>{
+    const btn=document.getElementById(`occ-sort-${s}`);
+    if(btn){btn.style.background=occSort===s?"var(--brown)":"";btn.style.color=occSort===s?"#e8d8b8":"var(--brown)";btn.style.borderColor=occSort===s?"var(--brown)":"var(--border)";}
+  });
+  document.getElementById("occupation-list").innerHTML=sorted.map(r=>{
+    const val=occSort==="amt"?r.amt:r.donors;
+    const isOther=r.cat==="Other"&&(r.examples.size>0||r.noOcc>0);
+    const exampleList=isOther?[...r.examples].slice(0,8):[];
+    if(isOther&&r.noOcc)exampleList.unshift(`No occupation reported (${r.noOcc} donors): cash gifts at events, checks, anonymous and pooled cash donations`);
+    const labelAttrs=isOther?` data-tip="${escAttr(`Includes:||${exampleList.join("||")}`)}"`:"";
+    const labelClass=isOther?" has-tip":"";
+    const icon=isOther?` <span class="info-ic">i</span>`:"";
+    return`<div class="bar-row">
+      <div class="bar-label${labelClass}"${labelAttrs}>${r.cat}${icon}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(val/max*100)}%;background:var(--green)"></div></div>
+      <div class="bar-val">${occSort==="amt"?fmtC(r.amt):r.donors}</div>
+      <div class="bar-count" style="color:var(--muted)">${occSort==="amt"?`${r.donors} donors`:`${fmtC(r.amt)}`}</div>
+    </div>`;
+  }).join("");
+}
+
+function setLocSort(s){locSort=s;renderLocation();}
+function setOccSort(s){occSort=s;renderOccupation();}
+
+function renderC(){
+  renderTypeFilters();
+  renderMetrics();
+  if(activeTab==="overview")renderPie();
+  if(activeTab==="top")renderTop();
+  if(activeTab==="location")renderLocation();
+  if(activeTab==="occupation")renderOccupation();
+}
+
+function showTab(id,btn){
+  document.querySelectorAll(".sec").forEach(s=>s.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  document.getElementById("sec-"+id).classList.add("active");
+  btn.classList.add("active");
+  activeTab=id;
+  renderC();
+}
+
+const EXPENSE_TOTALS={
+  "Yard Signs":-3999.38,
+  "Field Lit":-3471.96,
+  "Fundraising Costs":-3329.40,
+  "Direct Mail":-2857.09,
+  "Digital Advertising and Media":-2268.92,
+  "Canvassing":-2231.84,
+  "Events":-1554.43,
+  "Mass Texting / Calling":-1536.10,
+  "Merch":-852.35,
+  "Other":-777.49
+};
+const EXPENSE_GRAND_TOTAL=-22878.96;
+const EXPENSE_COLORS={
+  "Yard Signs":"#7e4f14",
+  "Fundraising Costs":"#3d2b14",
+  "Field Lit":"#c8880a",
+  "Mass Texting / Calling":"#1a5c7a",
+  "Merch":"#e8581e",
+  "Other":"#a89070",
+  "Digital Advertising and Media":"#6b9bb0",
+  "Events":"#ffa71b",
+  "Canvassing":"#59841b",
+  "Direct Mail":"#9a3d1c"
+};
+const EXPENSE_DESCRIPTIONS={
+  "Yard Signs":"Yard sign printing, stakes, and deposits (Union Print Shop, Sign Hero).",
+  "Fundraising Costs":"ActBlue processing fees and DonorAtlas subscription for donor research and prospecting.",
+  "Field Lit":"Door hangers, postcards, flyers, business cards, and banners (Union Print Shop, UPrinting, UVU Campus Connection).",
+  "Mass Texting / Calling":"Bird texting platform (including foreign transaction fees), Scale to Win phone dialer, and Campaign Verify registration.",
+  "Merch":"Stickers, shirts, totes, and pins (Sticky Brand, Apparelbus, EZ Screenprint, ShirtSpace, Vevor).",
+  "Other":"VoteBuilder access, Google Workspace, filing fees (Utah County Elections), bank service charges, and other operating costs.",
+  "Digital Advertising and Media":"Facebook, Instagram, Google, and TikTok ads, website hosting (Squarespace), translation (Weglot), media equipment rental (Red Finch), Enigma3, and content writing.",
+  "Events":"Provo Farmers Market booth fees, Springville Library town hall fee, event food and supplies (Walmart, Smith's, Fresh Market, Reams, Dollar General), and volunteer reimbursements.",
+  "Canvassing":"Paid canvassers, Empower app, canvasser meals, and canvassing supplies (lanyards, ID holders, DAISO).",
+  "Direct Mail":"Mailer printing (Union Print Shop) and mailer illustration."
+};
+function wrapLines(text,maxLen){
+  const words=text.split(" ");
+  const lines=[];
+  let cur="";
+  words.forEach(w=>{
+    if((cur+" "+w).trim().length>maxLen){lines.push(cur.trim());cur=w;}
+    else cur=(cur+" "+w).trim();
+  });
+  if(cur)lines.push(cur);
+  return lines;
+}
+let expChart=null;
+
+function renderExpenseMetrics(){
+  const totalSpent=Math.abs(EXPENSE_GRAND_TOTAL);
+  const topCat=Object.entries(EXPENSE_TOTALS).sort((a,b)=>a[1]-b[1])[0];
+  document.getElementById("exp-metrics").innerHTML=`
+    <div class="met">
+      <p class="met-l">Total spent</p>
+      <p class="met-v" style="color:var(--orange)">${fmtC(totalSpent)}</p>
+    </div>
+    <div class="met highlight">
+      <p class="met-l">Top expense category</p>
+      <p class="met-v" style="font-size:16px;">${topCat[0]}</p>
+      <p class="met-s">${fmtC(Math.abs(topCat[1]))} total</p>
+    </div>`;
+}
+
+function renderExpenses(){
+  renderExpenseMetrics();
+  const cats=Object.keys(EXPENSE_TOTALS).filter(c=>Math.abs(EXPENSE_TOTALS[c])>0);
+  const vals=cats.map(c=>Math.abs(EXPENSE_TOTALS[c]));
+  const cols=cats.map(c=>EXPENSE_COLORS[c]);
+  const total=vals.reduce((a,b)=>a+b,0);
+  document.getElementById("exp-legend").innerHTML=cats.map(c=>
+    `<span class="li"><span class="ld" style="background:${EXPENSE_COLORS[c]}"></span>${c} — ${fmtC(Math.abs(EXPENSE_TOTALS[c]))} ${total>0?`(${Math.round(Math.abs(EXPENSE_TOTALS[c])/total*100)}%)`:""}</span>`
+  ).join("");
+  if(expChart){expChart.destroy();expChart=null;}
+  expChart=new Chart(document.getElementById("expPieC"),{
+    type:"doughnut",
+    data:{labels:cats,datasets:[{data:vals,backgroundColor:cols,borderWidth:3,borderColor:"#c8b99a",hoverOffset:6}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:"40%",plugins:{legend:{display:false},tooltip:{callbacks:{
+      label:ctx=>{if(total<=0)return" $0";const p=Math.round(ctx.parsed/total*100);return` ${fmtC(ctx.parsed)} (${p}%)`;},
+      afterLabel:ctx=>wrapLines(EXPENSE_DESCRIPTIONS[ctx.label]||"",34)
+    }}}}
+  });
+}
+
+const VENDOR_TOTALS=[
+  ["Union Print Shop",9199.37,"Yard Signs"],
+  ["DonorAtlas",2833.04,"Fundraising Costs"],
+  ["Paid canvassers",1874.12,"Canvassing"],
+  ["Bird",1381.86,"Mass Texting / Calling"],
+  ["Anna Wright (illustration)",300.00,"Direct Mail"],
+  ["Unnamed Venmo payments",400.00,"Digital Advertising and Media",true],
+  ["Frank A.",150.00,"Digital Advertising and Media"],
+  ["Volunteer reimbursements",149.21,"Events"],
+  ["Daniel N.",125.00,"Events"],
+  ["Vienna B. (writing)",25.00,"Digital Advertising and Media"],
+  ["Noah K.",20.00,"Merch"],
+  ["Meta",997.05,"Digital Advertising and Media"],
+  ["Sign Hero",659.98,"Yard Signs"],
+  ["Google",525.48,"Digital Advertising and Media"],
+  ["VoteBuilder (VAN)",500.00,"Other"],
+  ["ActBlue fees",496.36,"Fundraising Costs"],
+  ["Walmart",394.88,"Events"],
+  ["Sticky Brand",386.49,"Merch"],
+  ["Provo Farmers Market",296.00,"Events"],
+  ["Red Finch Rental",218.17,"Digital Advertising and Media"],
+  ["Smith's",216.25,"Canvassing"],
+  ["Squarespace",188.02,"Digital Advertising and Media"],
+  ["ShirtSpace",160.36,"Merch"],
+  ["Apparelbus",148.26,"Merch"],
+  ["Fresh Market",129.78,"Events"],
+  ["Springville City",115.00,"Events"],
+  ["Campaign Verify",95.00,"Mass Texting / Calling"],
+  ["Utah County Elections",87.81,"Other"],
+  ["UPrinting",73.20,"Field Lit"],
+  ["MRO Supreme",72.45,"Canvassing"],
+  ["Domino's",63.46,"Canvassing"],
+  ["UVU",62.70,"Field Lit"],
+  ["Scale to Win (phone dialer)",59.24,"Mass Texting / Calling"],
+  ["Empower",50.00,"Canvassing"],
+  ["Enigma3",48.36,"Digital Advertising and Media"],
+  ["Amazon",47.27,"Merch"],
+  ["EZ Screenprint",46.13,"Merch"],
+  ["OTCheap Custom Prints",45.88,"Field Lit"],
+  ["Vevor",43.84,"Merch"],
+  ["TikTok",32.00,"Digital Advertising and Media"],
+  ["Dollar General",30.90,"Events"],
+  ["Daiso",29.02,"Canvassing"],
+  ["Bank fees",26.50,"Other"],
+  ["Reams",24.66,"Events"],
+  ["The Find Lab",21.43,"Other"],
+  ["Specialist ID",15.54,"Canvassing"],
+  ["Weglot",13.89,"Digital Advertising and Media"],
+];
+const VENDOR_TOP_N=12;
+function renderVendors(){
+  const total=Math.abs(EXPENSE_GRAND_TOTAL);
+  // A 4th field of true keeps an entry out of the named list (e.g. Venmo payments with no recipient).
+  const sorted=VENDOR_TOTALS.filter(v=>!v[3]).sort((a,b)=>b[1]-a[1]);
+  const top=sorted.slice(0,VENDOR_TOP_N);
+  const rest=sorted.slice(VENDOR_TOP_N).concat(VENDOR_TOTALS.filter(v=>v[3]));
+  const restAmt=rest.reduce((s,v)=>s+v[1],0);
+  const max=top[0]?.[1]||1;
+  // Bars are proportional to the amount; the label sits outside bars too short to hold it.
+  const row=(name,amt,col,cls)=>{
+    const w=amt/max*100,inside=w>=(innerWidth<520?45:14);
+    return`<div class="vrow${cls?" "+cls:""}">
+      <div class="vn">${name}</div>
+      <div class="vbw"><div class="vb" style="width:${w}%;background:${col}">${inside?`<span class="va">${fmtC(amt)}</span>`:""}</div>${inside?"":`<span class="va out">${fmtC(amt)}</span>`}</div>
+      <span class="vp">${total>0?(amt/total*100).toFixed(1):"0"}%</span>
+    </div>`;
+  };
+  document.getElementById("vendor-list").innerHTML=
+    top.map(([n,a,c])=>row(n,a,EXPENSE_COLORS[c]||"#a89070")).join("")+
+    (rest.length?row(`All other vendors (${rest.length})`,restAmt,"#a89070","other"):"");
+}
+
+renderYearFilters();
+renderC();
+renderExpenses();
+renderVendors();
+if(window.parent!==window){
+  document.documentElement.classList.add("framed");
+  new ResizeObserver(()=>parent.postMessage({financeHeight:document.body.offsetHeight},"*")).observe(document.body);
+}
+</script>
+</body>
+</html>
