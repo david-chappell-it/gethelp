@@ -507,6 +507,7 @@
     local: '<path d="M5 21V4h10v17M15 10h4v11M3 21h18M8.5 8h3M8.5 12h3M8.5 16h3"/>',
     environment: '<path d="M3 19l6-12 4 7 2-3 6 8z"/>',
     government: '<path d="M3 9l9-5 9 5zM6 12v6M10 12v6M14 12v6M18 12v6M3 21h18"/>',
+    protections: '<path d="M12 3l8 3v6c0 4.5-3.5 7.5-8 9-4.5-1.5-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5"/>',
     economy: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/>',
     other: '<path d="M6 12h.01M12 12h.01M18 12h.01"/>'
   };
@@ -524,6 +525,7 @@
 
   // ids match BILL_LABELS in the Apps Script
   const BILL_TOPICS = [
+    {id:'protections', label:'Worker, Renter & Consumer Protection', sub:'Job safety, tenant rights, scams, repairs'},
     {id:'housing', label:'Cost of Living', sub:'Housing, prices, utilities'},
     {id:'health', label:'Health & Families', sub:'Health care, child care, seniors'},
     {id:'environment', label:'Environment', sub:'Air, water, public lands'},
@@ -547,6 +549,7 @@
       local: /\b(city|county|mayor|council|zoning|neighborhood|parking|code enforcement)/i
     },
     bill: {
+      protections: /\b(protections?\b|consumer|scams?\b|fraud|price goug|junk fees?|hidden fees?|refunds?\b|warrant|right to repair|data privacy|predatory|payday|tenants?|renter|landlord|evict|deposits?\b|lease|worker|employee|employer|wage theft|overtime|non-?compete|unions?\b|workplace|osha\b|fired\b)/i,
       housing: /\b(rent(s|al|er|ers|ing)?\b|landlord|housing|home prices?|mortgage|evict|utilit|grocer|afford|cost of living|zoning|power bill)/i,
       health: /\b(health|medicaid|hospital|doctor|insurance|prescription|child ?care|daycare|seniors?\b|famil|mental|abortion)/i,
       environment: /\b(air\b|water|great salt lake|pollut|climate|public lands?|wildfire|drought|solar|emissions|smog|inversion)/i,
